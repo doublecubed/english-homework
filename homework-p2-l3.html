@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Homework: She gets up at seven!</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F2F8FC; --paper: #FFFFFF; --ink: #12304A; --muted: #41586D; --blue: #1B6CA8; --on-blue: #FFFFFF;
+  --sun: #FFB703; --line: #C9DCE9; --ok: #17734A; --bad: #A32A22; --focus: #12304A; --soft: #E9F3FA;
+  --m-grass: #BFE3B4; --m-pitch: #8FCB7A; --m-line: #FFFFFF; --m-road: #E7DFC9; --m-wall: #8C98A8;
+  --m-room: #F7F2E6; --m-corr: #E3E9F0; --m-class: #E6EEF7; --m-ink: #1F3550;
+  color-scheme: light; box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F1B2A; --paper: #172A3F; --ink: #EAF3FA; --muted: #B4C7D8; --blue: #7DB9EA; --on-blue: #0B1826;
+    --sun: #FFC83D; --line: #2E4660; --ok: #7FDCA8; --bad: #FFA39B; --focus: #EAF3FA; --soft: #1B3149;
+    --m-grass: #1F3A2A; --m-pitch: #2E5A3A; --m-line: #CFE6D2; --m-road: #3A4252; --m-wall: #5A6B82;
+    --m-room: #223149; --m-corr: #2A3B55; --m-class: #2B3E5C; --m-ink: #E8F0F8; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F1B2A; --paper: #172A3F; --ink: #EAF3FA; --muted: #B4C7D8; --blue: #7DB9EA; --on-blue: #0B1826;
+  --sun: #FFC83D; --line: #2E4660; --ok: #7FDCA8; --bad: #FFA39B; --focus: #EAF3FA; --soft: #1B3149;
+  --m-grass: #1F3A2A; --m-pitch: #2E5A3A; --m-line: #CFE6D2; --m-road: #3A4252; --m-wall: #5A6B82;
+  --m-room: #223149; --m-corr: #2A3B55; --m-class: #2B3E5C; --m-ink: #E8F0F8; color-scheme: dark;
+}
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; font-size: 20px; line-height: 1.5; }
+.wrap { max-width: 880px; margin: 0 auto; padding: 32px 20px 64px; counter-reset: s; }
+h1, h2, h3 { font-family: 'Fredoka', 'Nunito', system-ui, Arial, sans-serif; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(32px, 8vw, 52px); font-weight: 600; }
+h2 { font-size: 30px; font-weight: 600; }
+h3 { font-size: 25px; font-weight: 600; }
+.lead { margin: 12px 0 0; color: var(--muted); max-width: 34em; }
+.task { margin: 8px 0 8px; color: var(--muted); max-width: 34em; }
+.tr { margin: 2px 0 8px; color: var(--muted); font-size: 18px; font-style: italic; max-width: 36em; }
+.prompt + .tr { margin-top: 4px; }
+.progress { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; margin-top: 22px; padding: 10px 0; background: var(--bg); border-bottom: 2px solid var(--line); font-weight: 700; color: var(--muted); }
+.part { margin-top: 44px; }
+.sub { margin-top: 36px; }
+.banner { margin-top: 48px; padding: 18px 20px; border-radius: 16px; background: var(--soft); border-left: 8px solid var(--blue); }
+.banner p { margin: 6px 0 0; color: var(--muted); }
+
+.items { list-style: none; margin: 0; padding: 0; }
+.items > li { counter-increment: s; padding: 20px 0; border-bottom: 2px solid var(--line); }
+.items > li::before { content: attr(data-n) "."; display: block; margin-bottom: 6px; font-weight: 700; color: var(--muted); }
+.prompt { margin: 0; font: 700 27px/1.3 'Nunito', system-ui, Arial, sans-serif; }
+.vis { display: flex; align-items: center; gap: 12px; margin: 10px 0 0; font-size: 46px; line-height: 1; }
+.vis .sign { display: block; width: 74px; height: 74px; }
+.loc { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border: 3px dashed var(--blue); border-radius: 50%; background: var(--paper); font-size: 32px; }
+.opts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.o { min-height: 52px; padding: 6px 18px; border: 2px solid var(--blue); border-radius: 12px; background: transparent; color: var(--blue); font: 700 22px 'Nunito', system-ui, Arial, sans-serif; text-align: left; cursor: pointer; }
+.o[aria-pressed="true"] { background: var(--blue); color: var(--on-blue); }
+.of { width: 118px; padding: 6px; border: 3px solid var(--line); border-radius: 10px; background: var(--paper); cursor: pointer; }
+.of svg { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 4px; background: #FFFFFF; }
+.of[aria-pressed="true"] { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue); }
+
+.line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 58px; padding: 4px 0; border-bottom: 3px solid var(--ink); margin-top: 8px; }
+.line .end { font: 700 30px 'Nunito', system-ui, Arial, sans-serif; }
+.pool { display: flex; flex-wrap: wrap; gap: 8px; min-height: 50px; margin-top: 12px; }
+.tile { min-height: 48px; padding: 0 16px; border: 2px solid var(--blue); border-radius: 12px; background: var(--paper); color: var(--blue); cursor: pointer; font: 700 23px 'Nunito', system-ui, Arial, sans-serif; }
+.line .tile { background: var(--blue); color: var(--on-blue); }
+.items button:disabled, .items textarea:disabled { cursor: default; }
+textarea.write { width: 100%; min-height: 130px; margin-top: 12px; padding: 12px 14px; border: 2px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); font: 600 22px/1.4 'Nunito', system-ui, Arial, sans-serif; resize: vertical; }
+
+.mapwrap { margin: 14px 0 4px; max-width: 520px; }
+.mapbox { position: relative; width: 100%; aspect-ratio: 1 / 1; container-type: inline-size; }
+.mapsvg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border-radius: 12px; }
+.zone2 { position: absolute; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 1cqw; }
+.kid { font-size: 6.4cqw; line-height: 1; }
+.m-grass { fill: var(--m-grass); } .m-pitch { fill: var(--m-pitch); } .m-road { fill: var(--m-road); } .m-wall { fill: var(--m-wall); }
+.m-room { fill: var(--m-room); stroke: var(--m-wall); stroke-width: 0.3; } .m-class { fill: var(--m-class); stroke: var(--m-wall); stroke-width: 0.3; }
+.m-corr { fill: var(--m-corr); stroke: var(--m-wall); stroke-width: 0.3; } .m-door { fill: var(--m-corr); } .m-desk { fill: var(--m-wall); opacity: 0.55; }
+.m-dash { stroke: var(--m-wall); stroke-width: 0.3; stroke-dasharray: 2 2; }
+.m-line rect, .m-line line, .m-line circle { stroke: var(--m-line); stroke-width: 0.5; fill: none; }
+.m-label { fill: var(--m-ink); font-weight: 800; font-family: 'Nunito', system-ui, Arial, sans-serif; }
+.m-dim { fill: var(--m-ink); opacity: 0.6; font-family: 'Nunito', system-ui, Arial, sans-serif; }
+
+.finish { margin-top: 48px; }
+.warn { min-height: 1.5em; margin: 0 0 14px; color: var(--bad); font-weight: 700; }
+.btn { min-height: 52px; padding: 0 26px; border: 2px solid var(--ink); border-radius: 14px; background: transparent; color: var(--ink); cursor: pointer; font: 600 21px 'Fredoka', 'Nunito', system-ui, Arial, sans-serif; }
+.btn.primary { border-color: var(--blue); background: var(--blue); color: var(--on-blue); min-height: 62px; padding: 0 32px; font-size: 26px; }
+
+.results { margin-top: 56px; padding-top: 28px; border-top: 4px solid var(--ink); }
+.results:focus { outline: none; }
+.score { margin: 12px 0 0; font: 600 30px/1.3 'Fredoka', 'Nunito', system-ui, Arial, sans-serif; }
+.praise { margin: 8px 0 0; color: var(--muted); }
+.rpart { margin-top: 34px; }
+.ritem { padding: 14px 0; border-bottom: 2px solid var(--line); }
+.rq { margin: 0 0 4px; font: 700 23px/1.3 'Nunito', system-ui, Arial, sans-serif; }
+.verdict { margin: 0 0 6px; font-weight: 700; }
+.verdict.ok { color: var(--ok); } .verdict.bad { color: var(--bad); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 4px 0; }
+.lab { color: var(--muted); font-weight: 600; }
+.mf { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; }
+.mf svg { display: block; width: 64px; height: auto; border: 1px solid var(--line); border-radius: 3px; background: #FFFFFF; }
+.ractions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.copymsg { min-height: 1.5em; margin: 14px 0 0; font-weight: 700; color: var(--ok); }
+.copybox { width: 100%; min-height: 160px; margin-top: 10px; padding: 12px; border: 2px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); font: 400 18px/1.4 'Nunito', system-ui, Arial, sans-serif; }
+button:focus-visible, textarea:focus-visible, a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.namebox { margin-top: 26px; padding: 16px 18px; border: 2px solid var(--line); border-radius: 14px; background: var(--paper); }
+.namebox label { display: block; font-weight: 700; }
+.namebox input { width: 100%; margin-top: 8px; min-height: 52px; padding: 8px 14px; border: 2px solid var(--blue); border-radius: 12px; background: var(--bg); color: var(--ink); font: 700 22px 'Nunito', system-ui, Arial, sans-serif; }
+.namebox.missing { border-color: var(--bad); }
+.readbox { margin-top: 14px; padding: 16px 18px; border: 2px solid var(--line); border-radius: 14px; background: var(--paper); font-size: 22px; line-height: 1.7; max-width: 36em; }
+.gap { font-weight: 800; color: var(--blue); white-space: nowrap; }
+.cast { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; }
+.kidcard { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 2px solid var(--line); border-radius: 12px; background: var(--paper); }
+.kidcard .face { font-size: 34px; line-height: 1; }
+.kidcard b { display: block; font-size: 20px; }
+.kidcard .meta { display: flex; align-items: center; gap: 6px; font-size: 24px; line-height: 1; }
+.kidcard .meta svg { width: 36px; height: auto; border: 1px solid var(--line); border-radius: 3px; background: #FFFFFF; }
+.clues { margin: 10px 0 0; padding-left: 0; list-style: none; font: 700 23px/1.4 'Nunito', system-ui, Arial, sans-serif; }
+.clues li::before { content: "🔎 "; }
+.sendmsg { min-height: 1.5em; margin: 10px 0 0; font-weight: 700; }
+.sendmsg.ok { color: var(--ok); }
+.sendmsg.bad { color: var(--bad); }
+input:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+.readbox.inline { line-height: 2.3; max-width: none; }
+.igap { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 2px 4px; padding: 2px 6px; border: 2px dashed var(--blue); border-radius: 12px; vertical-align: middle; line-height: 1.2; }
+.igap.done { border-style: solid; }
+.ignum { font-size: 15px; font-weight: 800; color: var(--muted); padding: 0 2px; }
+.oi { min-height: 44px; min-width: 44px; padding: 2px 12px; border: 2px solid var(--blue); border-radius: 10px; background: transparent; color: var(--blue); font: 700 21px 'Nunito', system-ui, Arial, sans-serif; cursor: pointer; }
+.oi[aria-pressed="true"] { background: var(--blue); color: var(--on-blue); }
+.opts.cast { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.o.kidcard { min-height: 64px; padding: 10px 12px; color: var(--ink); border-color: var(--line); background: var(--paper); }
+.o.kidcard[aria-pressed="true"] { border-color: var(--blue); background: var(--soft); box-shadow: 0 0 0 3px var(--blue); color: var(--ink); }
+
+.bonus { margin-top: 56px; padding: 18px 20px 8px; border: 3px dashed var(--sun); border-radius: 18px; }
+.bonus h2::first-letter { color: var(--sun); }
+.bh { margin: 0 0 6px; font-weight: 700; color: var(--muted); font-size: 19px; }
+.readbox.hunt { display: flex; flex-wrap: wrap; gap: 0 1px; line-height: 1.3; max-width: none; }
+.hw { min-height: 42px; padding: 0 3px; border: 2px solid transparent; border-radius: 8px; background: transparent; color: var(--ink); font: 700 22px 'Nunito', system-ui, Arial, sans-serif; cursor: pointer; }
+.hw[aria-pressed="true"] { border-color: var(--bad); color: var(--bad); text-decoration: line-through; }
+.rpart.bonus { border-style: dashed; }
+
+.results { scroll-margin-top: 70px; }
+.kitems { display: block; font-size: 22px; line-height: 1.2; margin-top: 2px; }
+.kidvis { display: flex; flex-wrap: wrap; gap: 8px; }
+.kidvis .kidcard { font-size: 20px; }
+.vis { font-size: inherit; }
+.vis .clock { width: 110px; height: 110px; }
+.kidcard .meta .clock { width: 42px; height: 42px; }
+.opts.cast { grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); }
+.tline { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.tcell { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 10px; border: 2px solid var(--line); border-radius: 12px; background: var(--bg); }
+.tcell .clock { width: 72px; height: 72px; }
+.te { font-size: 34px; line-height: 1; }
+.readbox .bh b { color: var(--blue); }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>Homework: She gets up at seven!</h1>
+    <p class="lead">Write your name. Do every part. Then press “Send my homework” at the end.</p>
+    <p class="tr" lang="tr">Adını yaz. Bütün bölümleri yap. Sonra en alttaki “Ödevimi gönder” düğmesine bas.</p>
+  </header>
+  <section class="namebox">
+    <label for="sname">Your name and surname / Adın ve soyadın</label>
+    <input id="sname" type="text" autocomplete="name" maxlength="60" placeholder="Ayşe Yılmaz">
+  </section>
+  <div class="progress" id="progress">Answered 0 of 0</div>
+  <div id="parts"></div>
+
+  <section class="finish">
+    <p class="warn" id="warn" role="status" aria-live="polite" lang="tr"></p>
+    <button type="button" class="btn primary" id="see">Send my homework / Ödevimi gönder</button>
+  </section>
+
+  <section class="results" id="results" lang="tr" tabindex="-1" aria-labelledby="res-title" hidden>
+    <h2 id="res-title">Sonuçların</h2>
+    <p class="sendmsg" id="sendmsg" role="status" aria-live="polite"></p>
+    <button type="button" class="btn" id="resend" hidden>Tekrar gönder</button>
+    <p class="score" id="score"></p>
+    <p class="praise" id="praise"></p>
+    <div id="res-parts"></div>
+    <div class="ractions">
+      <button type="button" class="btn" id="restart">Baştan başla</button>
+    </div>
+  </section>
+  <noscript><p>This page needs JavaScript to work.</p></noscript>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  function star(cx, cy, R, r, rot) {
+    var pts = [];
+    for (var i = 0; i < 10; i++) {
+      var a = (rot + i * 36) * Math.PI / 180;
+      var rad = i % 2 === 0 ? R : r;
+      pts.push((cx + rad * Math.cos(a)).toFixed(1) + ',' + (cy + rad * Math.sin(a)).toFixed(1));
+    }
+    return pts.join(' ');
+  }
+  var LEAF = '50,5 58,22 66,18 63,40 80,33 77,45 95,50 80,62 84,68 56,66 56,90 44,90 44,66 16,68 20,62 5,50 23,45 20,33 37,40 34,18 42,22';
+  var DRAW = [
+    '<rect width="120" height="80" fill="#E30A17"/><circle cx="46" cy="40" r="20" fill="#FFFFFF"/><circle cx="52" cy="40" r="16" fill="#E30A17"/><polygon points="' + star(75, 40, 9, 3.6, 0) + '" fill="#FFFFFF"/>',
+    '<rect width="120" height="80" fill="#C60B1E"/><rect y="20" width="120" height="40" fill="#FFC400"/>',
+    '<rect width="120" height="80" fill="#FFFFFF"/><circle cx="60" cy="40" r="24" fill="#BC002D"/>',
+    '<rect width="120" height="80" fill="#D52B1E"/><rect x="30" width="60" height="80" fill="#FFFFFF"/><polygon transform="translate(37,17) scale(0.46)" points="' + LEAF + '" fill="#D52B1E"/>',
+    '<rect width="120" height="80" fill="#1B3A7A"/><path d="M0,0 L120,80 M120,0 L0,80" stroke="#FFFFFF" stroke-width="14"/><path d="M0,0 L120,80 M120,0 L0,80" stroke="#C8102E" stroke-width="5"/><path d="M60,0 V80 M0,40 H120" stroke="#FFFFFF" stroke-width="22"/><path d="M60,0 V80 M0,40 H120" stroke="#C8102E" stroke-width="13"/>',
+    '<rect width="120" height="80" fill="#FFFFFF"/><rect y="27" width="120" height="27" fill="#0039A6"/><rect y="54" width="120" height="26" fill="#D52B1E"/>',
+    '<rect width="120" height="80" fill="#FFFFFF"/><rect width="40" height="80" fill="#009246"/><rect x="80" width="40" height="80" fill="#CE2B37"/>',
+    '<rect width="120" height="80" fill="#FFFFFF"/><rect width="40" height="80" fill="#006847"/><rect x="80" width="40" height="80" fill="#CE1126"/><circle cx="60" cy="40" r="11" fill="#A8844A"/><circle cx="60" cy="40" r="11" fill="none" stroke="#2E7D32" stroke-width="3"/>',
+    '<rect width="120" height="80" fill="#EF3340"/><rect width="120" height="27" fill="#00B5E2"/><rect y="54" width="120" height="26" fill="#509E2F"/><circle cx="56" cy="40" r="8.5" fill="#FFFFFF"/><circle cx="59" cy="40" r="6.8" fill="#EF3340"/><polygon points="' + star(68, 40, 4, 1.7, 0) + '" fill="#FFFFFF"/>',
+    '<rect width="120" height="80" fill="#FFFFFF"/><rect width="40" height="80" fill="#0055A4"/><rect x="80" width="40" height="80" fill="#EF4135"/>'
+  ];
+  /* 0 Türkiye, 1 Spain, 2 Japan, 3 Canada, 4 The UK, 5 Russia, 6 Italy, 7 Mexico, 8 Azerbaijan, 9 France */
+  var EN = ['Türkiye', 'Spain', 'Japan', 'Canada', 'The UK', 'Russia', 'Italy', 'Mexico', 'Azerbaijan', 'France'];
+  var TR = ['Türkiye', 'İspanya', 'Japonya', 'Kanada', 'Birleşik Krallık', 'Rusya', 'İtalya', 'Meksika', 'Azerbaycan', 'Fransa'];
+  function flagSvg(idx) { return '<svg viewBox="0 0 120 80" aria-hidden="true" focusable="false">' + DRAW[idx] + '</svg>'; }
+  function signHtml(e) {
+    return '<svg class="sign" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="44" fill="#FFFFFF" stroke="#D7263D" stroke-width="9"/><text x="50" y="67" font-size="46" text-anchor="middle">' + e + '</text><line x1="19" y1="81" x2="81" y2="19" stroke="#D7263D" stroke-width="9"/></svg>';
+  }
+
+  /* ===== SETTINGS ===== */
+  /* Paste your Google Apps Script web app address here (it ends with /exec). */
+  var SHEET_URL = 'https://script.google.com/macros/s/AKfycbz483OOmS8py--mKdWlNpVRNZ5uY2FLxXmn2Eq11aCjlLWFE-KoG_WGlQk4vSm-ZQzi/exec';
+  var HOMEWORK_ID = 'Part 2 · Lesson 3 · Daily routines (he / she + s)';
+  var SHEET_TAB = '2026-12-02';
+
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) { n.className = cls; }
+    if (text !== undefined) { n.textContent = text; }
+    return n;
+  }
+  function T(t, ok) { return { t: t, ok: !!ok }; }
+  function choice(prompt, opts, extra) {
+    var it = { type: 'choice', prompt: prompt, opts: opts, shuffle: false };
+    if (extra) { Object.keys(extra).forEach(function (k) { it[k] = extra[k]; }); }
+    return it;
+  }
+  function tiles(words, end, tr) { return { type: 'tiles', words: words, end: end, tr: tr }; }
+  function trLine(text) { var p = el('p', 'tr', text); p.setAttribute('lang', 'tr'); return p; }
+
+  /* error hunt: wrong|right */
+  var HUNT = (function () {
+    var src = 'My brother Kaan is twelve. He get|gets up at seven o’clock. He have|has breakfast with me. Then we goes|go to school. After school, Kaan play|plays football. He watchs|watches TV at six o’clock. I do my homework and he does his homework too.';
+    var words = [], wrong = {};
+    src.split(' ').forEach(function (w, i) { var p = w.split('|'); words.push(p[0]); if (p.length > 1) { wrong[i] = p[1]; } });
+    return { words: words, wrong: wrong };
+  })();
+
+  /* clocks (white face, works in light and dark mode) */
+  function clockSvg(h, m) {
+    var ma = m / 60 * 360, ha = (h % 12 + m / 60) / 12 * 360;
+    function hand(a, len, w) {
+      var r = a * Math.PI / 180;
+      return '<line x1="50" y1="50" x2="' + (50 + len * Math.sin(r)).toFixed(1) + '" y2="' + (50 - len * Math.cos(r)).toFixed(1) + '" stroke="#12304A" stroke-width="' + w + '" stroke-linecap="round"/>';
+    }
+    var ticks = '';
+    for (var i = 0; i < 12; i++) {
+      var r = i * 30 * Math.PI / 180;
+      ticks += '<line x1="' + (50 + 38 * Math.sin(r)).toFixed(1) + '" y1="' + (50 - 38 * Math.cos(r)).toFixed(1) + '" x2="' + (50 + 43 * Math.sin(r)).toFixed(1) + '" y2="' + (50 - 43 * Math.cos(r)).toFixed(1) + '" stroke="#12304A" stroke-width="' + (i % 3 ? 2 : 4) + '"/>';
+    }
+    return '<svg class="clock" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="46" fill="#FFFFFF" stroke="#12304A" stroke-width="5"/>' + ticks + hand(ha, 24, 6) + hand(ma, 35, 4) + '<circle cx="50" cy="50" r="4" fill="#D7263D"/></svg>';
+  }
+
+  /* students: flag, get-up time, after-school activity */
+  var KIDS = [
+    { n: 'Valeria', a: '👧', f: 1, t: [7, 0], e: '🎹' },
+    { n: 'Aiko', a: '👧', f: 2, t: [6, 30], e: '🎹' },
+    { n: 'Leyla', a: '👧', f: 8, t: [7, 0], e: '📺' },
+    { n: 'Jack', a: '👦', f: 3, t: [7, 0], e: '⚽' },
+    { n: 'Marco', a: '👦', f: 6, t: [7, 30], e: '⚽' },
+    { n: 'Edward', a: '👦', f: 4, t: [7, 0], e: '📺' }
+  ];
+  function kidCard(k) {
+    return '<span class="face" aria-hidden="true">' + k.a + '</span><span><b>' + k.n + '</b><span class="meta">' +
+      '<svg viewBox="0 0 120 80" aria-hidden="true" focusable="false">' + DRAW[k.f] + '</svg>' + clockSvg(k.t[0], k.t[1]) +
+      '<span aria-hidden="true">' + k.e + '</span></span></span>';
+  }
+  function kidOpts(right) { return KIDS.map(function (k, i) { return { t: k.n, ok: k.n === right, k: i }; }); }
+  var LEGEND = '🕖 = gets up at … · After school: ⚽ plays football · 🎹 plays the piano · 📺 watches TV';
+
+  /* Anya's day for Part 3 */
+  var ANYA = [[6, 30, '⏰'], [7, 0, '🥣'], [8, 30, '🏫'], [5, 0, '📖'], [7, 30, '🍝'], [9, 30, '🛏️']];
+  var ANYA_HTML = '<div class="readbox"><p class="bh">👧 Anya’s day</p><div class="tline">' +
+    ANYA.map(function (a) { return '<span class="tcell">' + clockSvg(a[0], a[1]) + '<span class="te" aria-hidden="true">' + a[2] + '</span></span>'; }).join('') + '</div></div>';
+
+  var PARTS = [
+    {
+      h: 'Part 1: What time is it?', tr: 'Bölüm 1: Saate bak. Saat kaç? Doğru cevaba dokun.', task: 'Look at the clock. Tap the right time.',
+      items: [
+        choice('What time is it?', [T('seven o’clock'), T('half past seven', true), T('half past six')], { vis: clockSvg(7, 30) }),
+        choice('What time is it?', [T('nine o’clock', true), T('half past nine'), T('twelve o’clock')], { vis: clockSvg(9, 0) }),
+        choice('What time is it?', [T('half past one'), T('half past twelve', true), T('twelve o’clock')], { vis: clockSvg(12, 30) }),
+        choice('What time is it?', [T('half past four', true), T('half past five'), T('four o’clock')], { vis: clockSvg(4, 30) })
+      ]
+    },
+    {
+      h: 'Part 2: he / she + s', tr: 'Bölüm 2: Doğru kelimeyi seç. Dikkat: he / she / it → -s, -es, has!', task: 'Choose the right word.',
+      items: [
+        choice('Jack ___ up at seven o’clock.', [T('get'), T('gets', true), T('getes')]),
+        choice('My mum ___ TV after dinner.', [T('watchs'), T('watch'), T('watches', true)]),
+        choice('Aiko ___ breakfast at half past seven.', [T('has', true), T('have'), T('haves')]),
+        choice('They ___ football after school.', [T('play', true), T('plays'), T('playes')]),
+        choice('Diego ___ to school by bus.', [T('gos'), T('goes', true), T('go')]),
+        choice('I ___ my homework at five o’clock.', [T('does'), T('dos'), T('do', true)])
+      ]
+    },
+    {
+      h: 'Part 3: Anya’s day', tr: 'Bölüm 3: Anya’nın gününe bak. Saatleri oku. Doğru cevaba dokun.', task: 'Look at Anya’s day. Read the clocks. Choose the answer.',
+      intro: ANYA_HTML,
+      items: [
+        choice('At half past six, Anya ___.', [T('gets up', true), T('goes to bed'), T('has dinner')]),
+        choice('At seven o’clock, Anya ___.', [T('has breakfast', true), T('have breakfast'), T('goes to school')]),
+        choice('At half past eight, Anya ___.', [T('go to school'), T('gets up'), T('goes to school', true)]),
+        choice('At half past seven, Anya ___.', [T('has dinner', true), T('has breakfast'), T('reads a book')]),
+        choice('At half past nine, she ___.', [T('go to bed'), T('goes to bed', true), T('reads a book')])
+      ]
+    },
+    {
+      h: 'Part 4: Read and choose', tr: 'Bölüm 4: Diego’nun metnini oku. Her boşlukta doğru kelimeye dokun.', task: 'Read Diego’s text. Tap the right word in each gap.',
+      inline: ['Hi! I’m Diego and I’m from Mexico. Every day, I ', 0, ' up at seven o’clock. My sister Lucía ', 1,
+        ' up at half past six. She ', 2, ' breakfast with me. Then we ', 3, ' to school by bus. After school, Lucía ', 4,
+        ' the guitar and I ', 5, ' TV.'],
+      items: [
+        choice('(1) Every day, I ___ up at seven o’clock.', [T('get', true), T('gets')]),
+        choice('(2) My sister Lucía ___ up at half past six.', [T('get'), T('gets', true)]),
+        choice('(3) She ___ breakfast with me.', [T('have'), T('has', true)]),
+        choice('(4) Then we ___ to school by bus.', [T('go', true), T('goes')]),
+        choice('(5) After school, Lucía ___ the guitar.', [T('play'), T('plays', true)]),
+        choice('(6) … and I ___ TV.', [T('watch', true), T('watches')])
+      ]
+    },
+    {
+      h: 'Part 5: Make the sentences', tr: 'Bölüm 5: Kelimelere doğru sırayla dokun. Çizgideki bir kelimeye dokunursan geri alırsın.', task: 'Tap the words in the right order.',
+      items: [
+        tiles(['Aiko', 'goes', 'to', 'school', 'at', 'eight'], '.', 'Anlamı: “Aiko sekizde okula gider.”'),
+        tiles(['My', 'brother', 'watches', 'TV', 'after', 'school'], '.', 'Anlamı: “Erkek kardeşim okuldan sonra televizyon izler.”'),
+        tiles(['He', 'has', 'lunch', 'at', 'half', 'past', 'twelve'], '.', 'Anlamı: “O, on iki buçukta öğle yemeği yer.”')
+      ]
+    },
+    {
+      h: 'Part 6: Error hunt', tr: 'Bölüm 6: Ece’nin metninde 5 hata var. Yanlış kelimelere dokun. (Yanlış dokunursan tekrar dokunup geri al.)', task: 'There are 5 mistakes in Ece’s text. Tap the wrong words.',
+      hunt: HUNT,
+      items: []
+    },
+    {
+      h: 'Part 7: Detective', tr: 'Bölüm 7: Dedektif — Üç ipucunu oku. Kartlara bak. Kim olduğunu bul.', task: 'Read the three clues. Look at the cards. Who is it?', legend: true,
+      items: [
+        choice('Who is it?', kidOpts('Valeria'), { clues: ['She gets up at seven o’clock.', 'After school, she plays the piano.', 'She isn’t from Japan.'] }),
+        choice('Who is it?', kidOpts('Jack'), { clues: ['He gets up at the same time as Leyla.', 'After school, he plays football.', 'He isn’t from Italy.'] }),
+        choice('Who is it?', kidOpts('Edward'), { clues: ['He isn’t from Canada.', 'After school, he watches TV.', 'He gets up at seven o’clock.'] })
+      ]
+    }
+  ];
+
+  /* ===== BONUS (optional): a first look at past simple and present continuous ===== */
+  var BONUS = [
+    {
+      h: 'B1: Yesterday, every day or right now?', tr: 'Bonus 1: ⏪ Dün → played (-ed) · 📅 Her gün → plays (-s) · 👀 Şu anda → is playing (is + -ing)',
+      task: 'Look at the time words. Choose the right sentence.',
+      intro: '<div class="readbox"><p class="bh">⏪ Yesterday: Jack play<b>ed</b> football.</p><p class="bh">📅 Every day: Jack play<b>s</b> football.</p><p class="bh">👀 Right now: Jack <b>is</b> play<b>ing</b> football.</p></div>',
+      items: [
+        choice('Look! Aiko ___ TV right now. 👀', [T('watched'), T('is watching', true), T('watches')]),
+        choice('Yesterday, Marco ___ the guitar. ⏪', [T('played', true), T('plays'), T('is playing')]),
+        choice('Every day, Leyla ___ to school. 📅', [T('is walking'), T('walked'), T('walks', true)]),
+        choice('Shh! The baby ___ now. 👶', [T('sleeps'), T('is sleeping', true), T('slept')]),
+        choice('Yesterday, we ___ football in the park. ⏪', [T('are playing'), T('play'), T('played', true)])
+      ]
+    }
+  ];
+
+  var partsEl = document.getElementById('parts');
+  var progressEl = document.getElementById('progress');
+  var warnEl = document.getElementById('warn');
+  var seeBtn = document.getElementById('see');
+  var resultsEl = document.getElementById('results');
+  var nameEl = document.getElementById('sname');
+  var sendMsg = document.getElementById('sendmsg');
+  var resendBtn = document.getElementById('resend');
+  var SEE_LABEL = 'Send my homework / Ödevimi gönder';
+
+  var flat = [], bonusFlat = [], hunts = [];
+  var locked = false, warned = false, attempt = 0, payload = null;
+
+  function choiceLi(item, li) {
+    item.order = item.shuffle ? shuffle(item.opts.map(function (o, i) { return i; })) : item.opts.map(function (o, i) { return i; });
+    item.sel = null;
+    item.btns = [];
+    li.appendChild(el('p', 'prompt', item.prompt));
+    if (item.tr) { li.appendChild(trLine(item.tr)); }
+    if (item.vis) { var v = el('div', 'vis'); v.innerHTML = item.vis; li.appendChild(v); }
+    if (item.clues) {
+      var ul = el('ul', 'clues');
+      item.clues.forEach(function (c) { ul.appendChild(el('li', '', c)); });
+      li.appendChild(ul);
+    }
+    var cards = item.opts[0].k !== undefined;
+    var box = el('div', cards ? 'opts cast' : 'opts');
+    item.order.forEach(function (oi) {
+      var o = item.opts[oi];
+      var b = el('button', cards ? 'o kidcard' : 'o', cards ? undefined : o.t);
+      if (cards) { b.innerHTML = kidCard(KIDS[o.k], item.items); b.setAttribute('aria-label', o.t); }
+      b.type = 'button';
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function () {
+        if (locked) { return; }
+        item.sel = oi;
+        item.btns.forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+        b.setAttribute('aria-pressed', 'true');
+        updateProgress();
+      });
+      item.btns.push(b);
+      box.appendChild(b);
+    });
+    li.appendChild(box);
+  }
+
+  function huntBox(h) {
+    h.sel = {};
+    var hb = el('div', 'readbox hunt');
+    h.words.forEach(function (w, i) {
+      var b = el('button', 'hw', w);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function () {
+        if (locked) { return; }
+        h.sel[i] = !h.sel[i];
+        b.setAttribute('aria-pressed', h.sel[i] ? 'true' : 'false');
+      });
+      hb.appendChild(b);
+    });
+    return hb;
+  }
+
+  function build() {
+    partsEl.innerHTML = '';
+    flat = []; hunts = [];
+    var n = 0;
+    PARTS.forEach(function (part) {
+      var sec = el('section', 'part');
+      sec.appendChild(el('h2', '', part.h));
+      sec.appendChild(el('p', 'task', part.task));
+      sec.appendChild(trLine(part.tr));
+      if (part.legend) { sec.appendChild(trLine(LEGEND)); }
+      if (part.intro) { sec.insertAdjacentHTML('beforeend', part.intro); }
+      if (part.hunt) { hunts.push(part.hunt); sec.appendChild(huntBox(part.hunt)); }
+      if (part.inline) {
+        var rb = el('div', 'readbox inline');
+        part.inline.forEach(function (seg) {
+          if (typeof seg === 'string') { rb.appendChild(document.createTextNode(seg)); return; }
+          var item = part.items[seg];
+          n++;
+          item.n = n;
+          flat.push(item);
+          item.order = item.opts.map(function (o, i) { return i; });
+          item.sel = null;
+          item.btns = [];
+          var g = el('span', 'igap');
+          g.appendChild(el('span', 'ignum', String(n)));
+          item.order.forEach(function (oi) {
+            var o = item.opts[oi];
+            var b = el('button', 'oi', o.t);
+            b.type = 'button';
+            b.setAttribute('aria-pressed', 'false');
+            b.addEventListener('click', function () {
+              if (locked) { return; }
+              item.sel = oi;
+              item.btns.forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+              b.setAttribute('aria-pressed', 'true');
+              g.classList.add('done');
+              updateProgress();
+            });
+            item.btns.push(b);
+            g.appendChild(b);
+          });
+          rb.appendChild(g);
+        });
+        sec.appendChild(rb);
+      }
+      if (part.items.length && !part.inline) {
+        var ol = el('ol', 'items');
+        part.items.forEach(function (item) {
+          n++;
+          item.n = n;
+          flat.push(item);
+          var li = document.createElement('li');
+          li.setAttribute('data-n', String(n));
+          if (item.type === 'choice') { choiceLi(item, li); }
+          else { tilesState(item); item.li = li; renderTiles(item); }
+          ol.appendChild(li);
+        });
+        sec.appendChild(ol);
+      }
+      partsEl.appendChild(sec);
+    });
+    progressEl.textContent = 'Answered 0 of ' + flat.length;
+    buildBonus();
+  }
+
+  function buildBonus() {
+    bonusFlat = [];
+    var wrap = el('section', 'bonus');
+    wrap.appendChild(el('h2', '', '⭐ Bonus section (optional)'));
+    wrap.appendChild(el('p', 'task', 'Extra puzzles for curious minds. Try them if you want!'));
+    wrap.appendChild(trLine('Meraklılar için ekstra bulmacalar. İstersen dene!'));
+    var bn = 0;
+    BONUS.forEach(function (part) {
+      var sec = el('div', 'part');
+      sec.appendChild(el('h3', '', part.h));
+      sec.appendChild(el('p', 'task', part.task));
+      sec.appendChild(trLine(part.tr));
+      if (part.intro) { sec.insertAdjacentHTML('beforeend', part.intro); }
+      var ol = el('ol', 'items');
+      part.items.forEach(function (item) {
+        bn++;
+        item.n = 'B' + bn;
+        bonusFlat.push(item);
+        var li = document.createElement('li');
+        li.setAttribute('data-n', item.n);
+        choiceLi(item, li);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      wrap.appendChild(sec);
+    });
+    partsEl.appendChild(wrap);
+  }
+
+  function tilesState(item) {
+    var arr, same;
+    do {
+      arr = shuffle(item.words.map(function (w, i) { return { id: i, text: w }; }));
+      same = arr.every(function (t, k) { return t.id === k; });
+    } while (same);
+    item.pool = arr;
+    item.placed = [];
+  }
+  function renderTiles(item) {
+    var li = item.li;
+    li.innerHTML = '';
+    if (item.tr) { li.appendChild(trLine(item.tr)); }
+    var line = el('div', 'line');
+    item.placed.forEach(function (tile) {
+      var b = el('button', 'tile', tile.text);
+      b.type = 'button';
+      b.disabled = locked;
+      b.addEventListener('click', function () {
+        if (locked) { return; }
+        item.placed = item.placed.filter(function (t) { return t !== tile; });
+        item.pool.push(tile);
+        renderTiles(item);
+        updateProgress();
+      });
+      line.appendChild(b);
+    });
+    line.appendChild(el('span', 'end', item.end));
+    var pool = el('div', 'pool');
+    item.pool.forEach(function (tile) {
+      var b = el('button', 'tile', tile.text);
+      b.type = 'button';
+      b.disabled = locked;
+      b.addEventListener('click', function () {
+        if (locked) { return; }
+        item.pool = item.pool.filter(function (t) { return t !== tile; });
+        item.placed.push(tile);
+        renderTiles(item);
+        updateProgress();
+      });
+      pool.appendChild(b);
+    });
+    li.appendChild(line);
+    li.appendChild(pool);
+  }
+
+  function isAnswered(it) { return it.type === 'choice' ? it.sel !== null : it.placed.length === it.words.length; }
+  function updateProgress() {
+    var done = flat.filter(isAnswered).length;
+    progressEl.textContent = 'Answered ' + done + ' of ' + flat.length;
+    if (done === flat.length && warned) { warned = false; warnEl.textContent = ''; seeBtn.textContent = SEE_LABEL; }
+  }
+  function row(label, text) {
+    var r = el('div', 'row');
+    r.appendChild(el('span', 'lab', label));
+    r.appendChild(el('span', '', text));
+    return r;
+  }
+  function verdictNode(state) {
+    return el('p', 'verdict ' + (state === 'ok' ? 'ok' : 'bad'), state === 'ok' ? '✓ Doğru' : (state === 'bad' ? '✗ Yanlış' : '– Cevapsız'));
+  }
+
+  function send() {
+    if (!SHEET_URL || SHEET_URL.indexOf('https://script.google.com/') !== 0) {
+      sendMsg.className = 'sendmsg bad';
+      sendMsg.textContent = 'Bu sayfa henüz öğretmenin tablosuna bağlı değil. Öğretmenine haber ver.';
+      return;
+    }
+    sendMsg.className = 'sendmsg';
+    sendMsg.textContent = 'Gönderiliyor…';
+    resendBtn.hidden = true;
+    fetch(SHEET_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    }).then(function () {
+      sendMsg.className = 'sendmsg ok';
+      sendMsg.textContent = '✓ Ödevin öğretmenine gönderildi. Teşekkürler!';
+    }, function () {
+      sendMsg.className = 'sendmsg bad';
+      sendMsg.textContent = 'Gönderilemedi. İnternet bağlantını kontrol et ve tekrar dene.';
+      resendBtn.hidden = false;
+    });
+  }
+
+  function choiceResult(item, box, lines, wrong) {
+    var r = item.opts.filter(function (o) { return o.ok; })[0].t;
+    var mine = item.sel === null ? null : item.opts[item.sel].t;
+    var st = mine === null ? 'none' : (item.opts[item.sel].ok ? 'ok' : 'bad');
+    var q = item.prompt + (item.clues ? ' (' + item.clues.join(' ') + ')' : '');
+    var d = el('div', 'ritem');
+    d.appendChild(el('p', 'rq', item.n + '. ' + q));
+    d.appendChild(verdictNode(st));
+    d.appendChild(row('Senin cevabın:', mine || '—'));
+    if (st !== 'ok') { d.appendChild(row('Doğru cevap:', r)); if (wrong) { wrong.push(item.n + ' (' + (mine || '—') + ' → ' + r + ')'); } }
+    lines.push(item.n + '. ' + q + ' | ' + (st === 'ok' ? 'correct' : (st === 'none' ? 'no answer' : 'wrong: ' + mine)));
+    box.appendChild(d);
+    return st === 'ok';
+  }
+
+  function showResults() {
+    locked = true;
+    attempt++;
+    document.querySelectorAll('.items button, .hunt button, .igap button').forEach(function (b) { b.disabled = true; });
+    nameEl.disabled = true;
+    var correct = 0, wrong = [], lines = [], total = 0;
+    var out = document.getElementById('res-parts');
+    out.innerHTML = '';
+    PARTS.forEach(function (part) {
+      var box = el('div', 'rpart');
+      box.appendChild(el('h3', '', part.h));
+      if (part.hunt) {
+        var h = part.hunt, found = 0, extra = 0;
+        Object.keys(h.sel).forEach(function (k) { if (h.sel[k]) { if (h.wrong[k]) { found++; } else { extra++; } } });
+        var hs = Math.max(0, found - extra);
+        correct += hs; total += 5;
+        var hd = el('div', 'ritem');
+        hd.appendChild(el('p', 'rq', '5 hatanın ' + found + ' tanesini buldun' + (extra ? ', ' + extra + ' doğru kelimeyi yanlış sandın' : '') + '.'));
+        Object.keys(h.wrong).forEach(function (k) { hd.appendChild(row((h.sel[k] ? '✓ ' : '✗ ') + h.words[k] + ' →', h.wrong[k])); });
+        box.appendChild(hd);
+        lines.push('Error hunt: found ' + found + '/5, wrong taps ' + extra);
+        if (hs < 5) { wrong.push('Error hunt ' + found + '/5 found, ' + extra + ' wrong taps'); }
+      }
+      part.items.forEach(function (item) {
+        total++;
+        if (item.type === 'choice') {
+          if (choiceResult(item, box, lines, wrong)) { correct++; }
+        } else {
+          var full = item.placed.length === item.words.length;
+          var right = item.words.join(' ') + item.end;
+          var mine = item.placed.length ? item.placed.map(function (t) { return t.text; }).join(' ') + item.end : null;
+          var st = full && item.placed.every(function (t, k) { return t.id === k; }) ? 'ok' : (full ? 'bad' : 'none');
+          if (st === 'ok') { correct++; } else { wrong.push(item.n + ' (' + (mine || '—') + ' → ' + right + ')'); }
+          var d = el('div', 'ritem');
+          d.appendChild(el('p', 'rq', item.n + '. ' + right));
+          d.appendChild(verdictNode(st));
+          d.appendChild(row('Senin cevabın:', mine || '—'));
+          if (st !== 'ok') { d.appendChild(row('Doğru cevap:', right)); }
+          lines.push(item.n + '. ' + right + ' | ' + (st === 'ok' ? 'correct' : (st === 'none' ? 'no answer' : 'wrong: ' + mine)));
+          box.appendChild(d);
+        }
+      });
+      out.appendChild(box);
+    });
+    /* bonus */
+    var bonus = 0, bonusTried = false;
+    var bbox = el('div', 'rpart bonus');
+    bbox.appendChild(el('h3', '', '⭐ Bonus'));
+    var bl = [];
+    bonusFlat.forEach(function (item) {
+      if (item.sel !== null) { bonusTried = true; }
+      if (choiceResult(item, bbox, bl, null)) { bonus++; }
+    });
+    lines = lines.concat(bl);
+    bbox.insertBefore(el('p', 'score', bonusTried ? 'Bonusta ' + bonusFlat.length + ' sorudan ' + bonus + ' tanesini doğru yaptın.' : 'Bonusu denemedin. Sorun değil!'), bbox.children[1]);
+    out.appendChild(bbox);
+
+    document.getElementById('score').textContent = total + ' sorudan ' + correct + ' tanesini doğru yaptın.';
+    document.getElementById('praise').textContent = correct === total ? 'Harikasın! Hepsi doğru.' : (correct >= Math.round(total * 0.8) ? 'Çok iyi! Yanlış yaptıklarına bir daha bak.' : 'Güzel deneme! Yanlışlara bakıp tekrar dene.');
+    payload = {
+      sheet: SHEET_TAB,
+      homework: HOMEWORK_ID,
+      name: nameEl.value.trim(),
+      score: correct,
+      total: total,
+      attempt: attempt,
+      wrong: wrong.join('; '),
+      details: lines.join('\n'),
+      bonus: bonusTried ? bonus : '',
+      bonusTotal: bonusFlat.length
+    };
+    resultsEl.hidden = false;
+    seeBtn.hidden = true;
+    warnEl.textContent = '';
+    resultsEl.focus();
+    resultsEl.scrollIntoView();
+    send();
+  }
+
+  seeBtn.addEventListener('click', function () {
+    if (!nameEl.value.trim()) {
+      nameEl.parentNode.classList.add('missing');
+      warnEl.textContent = 'Önce en üstte adını ve soyadını yaz.';
+      nameEl.focus();
+      nameEl.scrollIntoView({ block: 'center' });
+      return;
+    }
+    var missing = flat.filter(function (it) { return !isAnswered(it); }).map(function (it) { return it.n; });
+    if (missing.length && !warned) {
+      warned = true;
+      warnEl.textContent = 'Henüz cevaplamadığın sorular var: ' + missing.join(', ') + '. Cevapla ya da yine de gönder.';
+      seeBtn.textContent = 'Yine de gönder';
+      return;
+    }
+    showResults();
+  });
+  nameEl.addEventListener('input', function () {
+    if (nameEl.value.trim()) { nameEl.parentNode.classList.remove('missing'); if (warnEl.textContent.indexOf('adını') >= 0) { warnEl.textContent = ''; } }
+  });
+  resendBtn.addEventListener('click', send);
+  document.getElementById('restart').addEventListener('click', function () {
+    locked = false; warned = false;
+    warnEl.textContent = '';
+    seeBtn.textContent = SEE_LABEL;
+    seeBtn.hidden = false;
+    nameEl.disabled = false;
+    resultsEl.hidden = true;
+    sendMsg.textContent = '';
+    resendBtn.hidden = true;
+    build();
+    window.scrollTo(0, 0);
+  });
+
+  build();
+})();
+</script>
+</body>
+</html>
