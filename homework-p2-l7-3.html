@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Homework: What does it look like?</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F2F8FC; --paper: #FFFFFF; --ink: #12304A; --muted: #41586D; --blue: #1B6CA8; --on-blue: #FFFFFF;
+  --sun: #FFB703; --line: #C9DCE9; --ok: #17734A; --bad: #A32A22; --focus: #12304A; --soft: #E9F3FA;
+  --m-grass: #BFE3B4; --m-pitch: #8FCB7A; --m-line: #FFFFFF; --m-road: #E7DFC9; --m-wall: #8C98A8;
+  --m-room: #F7F2E6; --m-corr: #E3E9F0; --m-class: #E6EEF7; --m-ink: #1F3550;
+  color-scheme: light; box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F1B2A; --paper: #172A3F; --ink: #EAF3FA; --muted: #B4C7D8; --blue: #7DB9EA; --on-blue: #0B1826;
+    --sun: #FFC83D; --line: #2E4660; --ok: #7FDCA8; --bad: #FFA39B; --focus: #EAF3FA; --soft: #1B3149;
+    --m-grass: #1F3A2A; --m-pitch: #2E5A3A; --m-line: #CFE6D2; --m-road: #3A4252; --m-wall: #5A6B82;
+    --m-room: #223149; --m-corr: #2A3B55; --m-class: #2B3E5C; --m-ink: #E8F0F8; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F1B2A; --paper: #172A3F; --ink: #EAF3FA; --muted: #B4C7D8; --blue: #7DB9EA; --on-blue: #0B1826;
+  --sun: #FFC83D; --line: #2E4660; --ok: #7FDCA8; --bad: #FFA39B; --focus: #EAF3FA; --soft: #1B3149;
+  --m-grass: #1F3A2A; --m-pitch: #2E5A3A; --m-line: #CFE6D2; --m-road: #3A4252; --m-wall: #5A6B82;
+  --m-room: #223149; --m-corr: #2A3B55; --m-class: #2B3E5C; --m-ink: #E8F0F8; color-scheme: dark;
+}
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; font-size: 20px; line-height: 1.5; }
+.wrap { max-width: 880px; margin: 0 auto; padding: 32px 20px 64px; counter-reset: s; }
+h1, h2, h3 { font-family: 'Fredoka', 'Nunito', system-ui, Arial, sans-serif; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(32px, 8vw, 52px); font-weight: 600; }
+h2 { font-size: 30px; font-weight: 600; }
+h3 { font-size: 25px; font-weight: 600; }
+.lead { margin: 12px 0 0; color: var(--muted); max-width: 34em; }
+.task { margin: 8px 0 8px; color: var(--muted); max-width: 34em; }
+.tr { margin: 2px 0 8px; color: var(--muted); font-size: 18px; font-style: italic; max-width: 36em; }
+.prompt + .tr { margin-top: 4px; }
+.progress { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; margin-top: 22px; padding: 10px 0; background: var(--bg); border-bottom: 2px solid var(--line); font-weight: 700; color: var(--muted); }
+.part { margin-top: 44px; }
+.sub { margin-top: 36px; }
+.banner { margin-top: 48px; padding: 18px 20px; border-radius: 16px; background: var(--soft); border-left: 8px solid var(--blue); }
+.banner p { margin: 6px 0 0; color: var(--muted); }
+
+.items { list-style: none; margin: 0; padding: 0; }
+.items > li { counter-increment: s; padding: 20px 0; border-bottom: 2px solid var(--line); }
+.items > li::before { content: attr(data-n) "."; display: block; margin-bottom: 6px; font-weight: 700; color: var(--muted); }
+.prompt { margin: 0; font: 700 27px/1.3 'Nunito', system-ui, Arial, sans-serif; }
+.vis { display: flex; align-items: center; gap: 12px; margin: 10px 0 0; font-size: 46px; line-height: 1; }
+.vis .sign { display: block; width: 74px; height: 74px; }
+.loc { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border: 3px dashed var(--blue); border-radius: 50%; background: var(--paper); font-size: 32px; }
+.opts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.o { min-height: 52px; padding: 6px 18px; border: 2px solid var(--blue); border-radius: 12px; background: transparent; color: var(--blue); font: 700 22px 'Nunito', system-ui, Arial, sans-serif; text-align: left; cursor: pointer; }
+.o[aria-pressed="true"] { background: var(--blue); color: var(--on-blue); }
+.of { width: 118px; padding: 6px; border: 3px solid var(--line); border-radius: 10px; background: var(--paper); cursor: pointer; }
+.of svg { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 4px; background: #FFFFFF; }
+.of[aria-pressed="true"] { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue); }
+
+.line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 58px; padding: 4px 0; border-bottom: 3px solid var(--ink); margin-top: 8px; }
+.line .end { font: 700 30px 'Nunito', system-ui, Arial, sans-serif; }
+.pool { display: flex; flex-wrap: wrap; gap: 8px; min-height: 50px; margin-top: 12px; }
+.tile { min-height: 48px; padding: 0 16px; border: 2px solid var(--blue); border-radius: 12px; background: var(--paper); color: var(--blue); cursor: pointer; font: 700 23px 'Nunito', system-ui, Arial, sans-serif; }
+.line .tile { background: var(--blue); color: var(--on-blue); }
+.items button:disabled, .items textarea:disabled { cursor: default; }
+textarea.write { width: 100%; min-height: 130px; margin-top: 12px; padding: 12px 14px; border: 2px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); font: 600 22px/1.4 'Nunito', system-ui, Arial, sans-serif; resize: vertical; }
+
+.mapwrap { margin: 14px 0 4px; max-width: 520px; }
+.mapbox { position: relative; width: 100%; aspect-ratio: 1 / 1; container-type: inline-size; }
+.mapsvg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border-radius: 12px; }
+.zone2 { position: absolute; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 1cqw; }
+.kid { font-size: 6.4cqw; line-height: 1; }
+.m-grass { fill: var(--m-grass); } .m-pitch { fill: var(--m-pitch); } .m-road { fill: var(--m-road); } .m-wall { fill: var(--m-wall); }
+.m-room { fill: var(--m-room); stroke: var(--m-wall); stroke-width: 0.3; } .m-class { fill: var(--m-class); stroke: var(--m-wall); stroke-width: 0.3; }
+.m-corr { fill: var(--m-corr); stroke: var(--m-wall); stroke-width: 0.3; } .m-door { fill: var(--m-corr); } .m-desk { fill: var(--m-wall); opacity: 0.55; }
+.m-dash { stroke: var(--m-wall); stroke-width: 0.3; stroke-dasharray: 2 2; }
+.m-line rect, .m-line line, .m-line circle { stroke: var(--m-line); stroke-width: 0.5; fill: none; }
+.m-label { fill: var(--m-ink); font-weight: 800; font-family: 'Nunito', system-ui, Arial, sans-serif; }
+.m-dim { fill: var(--m-ink); opacity: 0.6; font-family: 'Nunito', system-ui, Arial, sans-serif; }
+
+.finish { margin-top: 48px; }
+.warn { min-height: 1.5em; margin: 0 0 14px; color: var(--bad); font-weight: 700; }
+.btn { min-height: 52px; padding: 0 26px; border: 2px solid var(--ink); border-radius: 14px; background: transparent; color: var(--ink); cursor: pointer; font: 600 21px 'Fredoka', 'Nunito', system-ui, Arial, sans-serif; }
+.btn.primary { border-color: var(--blue); background: var(--blue); color: var(--on-blue); min-height: 62px; padding: 0 32px; font-size: 26px; }
+
+.results { margin-top: 56px; padding-top: 28px; border-top: 4px solid var(--ink); }
+.results:focus { outline: none; }
+.score { margin: 12px 0 0; font: 600 30px/1.3 'Fredoka', 'Nunito', system-ui, Arial, sans-serif; }
+.praise { margin: 8px 0 0; color: var(--muted); }
+.rpart { margin-top: 34px; }
+.ritem { padding: 14px 0; border-bottom: 2px solid var(--line); }
+.rq { margin: 0 0 4px; font: 700 23px/1.3 'Nunito', system-ui, Arial, sans-serif; }
+.verdict { margin: 0 0 6px; font-weight: 700; }
+.verdict.ok { color: var(--ok); } .verdict.bad { color: var(--bad); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 4px 0; }
+.lab { color: var(--muted); font-weight: 600; }
+.mf { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; }
+.mf svg { display: block; width: 64px; height: auto; border: 1px solid var(--line); border-radius: 3px; background: #FFFFFF; }
+.ractions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.copymsg { min-height: 1.5em; margin: 14px 0 0; font-weight: 700; color: var(--ok); }
+.copybox { width: 100%; min-height: 160px; margin-top: 10px; padding: 12px; border: 2px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); font: 400 18px/1.4 'Nunito', system-ui, Arial, sans-serif; }
+button:focus-visible, textarea:focus-visible, a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.namebox { margin-top: 26px; padding: 16px 18px; border: 2px solid var(--line); border-radius: 14px; background: var(--paper); }
+.namebox label { display: block; font-weight: 700; }
+.namebox input { width: 100%; margin-top: 8px; min-height: 52px; padding: 8px 14px; border: 2px solid var(--blue); border-radius: 12px; background: var(--bg); color: var(--ink); font: 700 22px 'Nunito', system-ui, Arial, sans-serif; }
+.namebox.missing { border-color: var(--bad); }
+.readbox { margin-top: 14px; padding: 16px 18px; border: 2px solid var(--line); border-radius: 14px; background: var(--paper); font-size: 22px; line-height: 1.7; max-width: 36em; }
+.gap { font-weight: 800; color: var(--blue); white-space: nowrap; }
+.cast { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; }
+.kidcard { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 2px solid var(--line); border-radius: 12px; background: var(--paper); }
+.kidcard .face { font-size: 34px; line-height: 1; }
+.kidcard b { display: block; font-size: 20px; }
+.kidcard .meta { display: flex; align-items: center; gap: 6px; font-size: 24px; line-height: 1; }
+.kidcard .meta svg { width: 36px; height: auto; border: 1px solid var(--line); border-radius: 3px; background: #FFFFFF; }
+.clues { margin: 10px 0 0; padding-left: 0; list-style: none; font: 700 23px/1.4 'Nunito', system-ui, Arial, sans-serif; }
+.clues li::before { content: "🔎 "; }
+.sendmsg { min-height: 1.5em; margin: 10px 0 0; font-weight: 700; }
+.sendmsg.ok { color: var(--ok); }
+.sendmsg.bad { color: var(--bad); }
+input:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+.readbox.inline { line-height: 2.3; max-width: none; }
+.igap { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 2px 4px; padding: 2px 6px; border: 2px dashed var(--blue); border-radius: 12px; vertical-align: middle; line-height: 1.2; }
+.igap.done { border-style: solid; }
+.ignum { font-size: 15px; font-weight: 800; color: var(--muted); padding: 0 2px; }
+.oi { min-height: 44px; min-width: 44px; padding: 2px 12px; border: 2px solid var(--blue); border-radius: 10px; background: transparent; color: var(--blue); font: 700 21px 'Nunito', system-ui, Arial, sans-serif; cursor: pointer; }
+.oi[aria-pressed="true"] { background: var(--blue); color: var(--on-blue); }
+.opts.cast { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.o.kidcard { min-height: 64px; padding: 10px 12px; color: var(--ink); border-color: var(--line); background: var(--paper); }
+.o.kidcard[aria-pressed="true"] { border-color: var(--blue); background: var(--soft); box-shadow: 0 0 0 3px var(--blue); color: var(--ink); }
+
+.bonus { margin-top: 56px; padding: 18px 20px 8px; border: 3px dashed var(--sun); border-radius: 18px; }
+.bonus h2::first-letter { color: var(--sun); }
+.bh { margin: 0 0 6px; font-weight: 700; color: var(--muted); font-size: 19px; }
+.readbox.hunt { display: flex; flex-wrap: wrap; gap: 0 1px; line-height: 1.3; max-width: none; }
+.hw { min-height: 42px; padding: 0 3px; border: 2px solid transparent; border-radius: 8px; background: transparent; color: var(--ink); font: 700 22px 'Nunito', system-ui, Arial, sans-serif; cursor: pointer; }
+.hw[aria-pressed="true"] { border-color: var(--bad); color: var(--bad); text-decoration: line-through; }
+.rpart.bonus { border-style: dashed; }
+
+.results { scroll-margin-top: 70px; }
+.kitems { display: block; font-size: 22px; line-height: 1.2; margin-top: 2px; }
+.kidvis { display: flex; flex-wrap: wrap; gap: 8px; }
+.kidvis .kidcard { font-size: 20px; }
+.vis { font-size: inherit; }
+.vis .clock { width: 110px; height: 110px; }
+.kidcard .meta .clock { width: 42px; height: 42px; }
+.opts.cast { grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); }
+.tline { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.tcell { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 10px; border: 2px solid var(--line); border-radius: 12px; background: var(--bg); }
+.tcell .clock { width: 72px; height: 72px; }
+.te { font-size: 34px; line-height: 1; }
+.readbox .bh b { color: var(--blue); }
+.ecard { display: grid; grid-template-columns: auto auto 1fr; gap: 8px 12px; align-items: center; font-weight: 700; }
+.ecard .ee { font-size: 32px; line-height: 1; display: inline-flex; }
+.ecard .ee .clock { width: 40px; height: 40px; }
+.ecard .yes { color: var(--ok); font-weight: 800; font-size: 26px; }
+.ecard .no { color: var(--bad); font-weight: 800; font-size: 26px; }
+.bige { font-size: 46px; line-height: 1; }
+.ttbox { max-width: none; font-size: 18px; line-height: 1.3; }
+.tt { display: grid; grid-template-columns: auto repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 8px; }
+.tt span { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 4px 6px; border: 2px solid var(--line); border-radius: 10px; background: var(--paper); font-weight: 800; font-size: 17px; text-align: center; }
+.tt span.h { border: 0; background: none; color: var(--blue); }
+.tt span.d { justify-content: flex-start; }
+li .vis { font-size: 64px; letter-spacing: 4px; }
+@media (max-width: 560px) { .tt span { font-size: 13px; padding: 3px; } }
+.kidcard .meta { flex-wrap: wrap; }
+.kidcard .dg { font-size: 16px; font-weight: 800; color: var(--muted); }
+.opts.cast { grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); }
+.vis .mf svg { width: 84px; }
+.vis .bige { font-size: 56px; }
+
+/* drawn kids and monsters (P2 L7 + Monster day) */
+.vis svg.kidsvg { width: 96px; height: auto; background: #FFFFFF; border-radius: 10px; }
+.vis svg.monster { width: 170px; height: auto; background: #FFFFFF; border-radius: 12px; }
+.vname { font: 700 24px 'Nunito', system-ui, Arial, sans-serif; }
+.opts.pcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+.o.pcard { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px; color: var(--ink); border: 3px solid var(--line); background: var(--paper); text-align: center; }
+.o.pcard svg { display: block; width: 100%; max-width: 120px; height: auto; background: #FFFFFF; border-radius: 8px; }
+.o.pcard svg.kidsvg { max-width: 86px; }
+.o.pcard[aria-pressed="true"] { border-color: var(--blue); background: var(--soft); box-shadow: 0 0 0 3px var(--blue); color: var(--ink); }
+.pname { font: 800 19px 'Nunito', system-ui, Arial, sans-serif; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>Homework: What does it look like?</h1>
+    <p class="lead">Write your name. Do every part. Then press “Send my homework” at the end.</p>
+    <p class="tr" lang="tr">Adını yaz. Bütün bölümleri yap. Sonra en alttaki “Ödevimi gönder” düğmesine bas.</p>
+  </header>
+  <section class="namebox">
+    <label for="sname">Your name and surname / Adın ve soyadın</label>
+    <input id="sname" type="text" autocomplete="name" maxlength="60" placeholder="Ayşe Yılmaz">
+  </section>
+  <div class="progress" id="progress">Answered 0 of 0</div>
+  <div id="parts"></div>
+
+  <section class="finish">
+    <p class="warn" id="warn" role="status" aria-live="polite" lang="tr"></p>
+    <button type="button" class="btn primary" id="see">Send my homework / Ödevimi gönder</button>
+  </section>
+
+  <section class="results" id="results" lang="tr" tabindex="-1" aria-labelledby="res-title" hidden>
+    <h2 id="res-title">Sonuçların</h2>
+    <p class="sendmsg" id="sendmsg" role="status" aria-live="polite"></p>
+    <button type="button" class="btn" id="resend" hidden>Tekrar gönder</button>
+    <p class="score" id="score"></p>
+    <p class="praise" id="praise"></p>
+    <div id="res-parts"></div>
+    <div class="ractions">
+      <button type="button" class="btn" id="restart">Baştan başla</button>
+    </div>
+  </section>
+  <noscript><p>This page needs JavaScript to work.</p></noscript>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  /* ===== helpers ===== */
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) { n.className = cls; }
+    if (text !== undefined) { n.textContent = text; }
+    return n;
+  }
+  function T(t, ok) { return { t: t, ok: !!ok }; }
+  function choice(prompt, opts, extra) {
+    var it = { type: 'choice', prompt: prompt, opts: opts, shuffle: false };
+    if (extra) { Object.keys(extra).forEach(function (k) { it[k] = extra[k]; }); }
+    return it;
+  }
+  function tiles(words, end, tr) { return { type: 'tiles', words: words, end: end, tr: tr }; }
+  function trLine(text) { var p = el('p', 'tr', text); p.setAttribute('lang', 'tr'); return p; }
+  function hunt(src) {
+    var words = [], wrong = {};
+    src.split(' ').forEach(function (w, i) { var p = w.split('|'); words.push(p[0]); if (p.length > 1) { wrong[i] = p[1]; } });
+    return { words: words, wrong: wrong };
+  }
+
+  /* ===== SETTINGS ===== */
+  /* Paste your Google Apps Script web app address here (it ends with /exec). */
+  var SHEET_URL = 'https://script.google.com/macros/s/AKfycbz483OOmS8py--mKdWlNpVRNZ5uY2FLxXmn2Eq11aCjlLWFE-KoG_WGlQk4vSm-ZQzi/exec';
+  var HOMEWORK_ID = 'Part 2 · Lesson 7-3 · body, looks, clothes, monsters (L7 + Monster day)';
+  var SHEET_TAB = '2026-12-21';
+
+  /* ===== drawings (copied from P2 L7 and Monster day) ===== */
+  /* ---------- drawn kids (SVG, so every feature in a clue is easy to see) ---------- */
+  var KCOL = { red: '#D62828', blue: '#2F6FD6', green: '#2E9B4F', yellow: '#F2C230', orange: '#F07F1A', purple: '#8B4FC9', pink: '#F28DB2', white: '#FAFAFA', grey: '#7D8791', brown: '#8B5A2B', black: '#2B2B2B' };
+  var HAIRC = { black: '#231C18', brown: '#7A4A22', blond: '#E9C25A', red: '#C4502A' };
+  var SKIN = ['#F6D3B3', '#E8B48C', '#C98B5E', '#8D5A3A'];
+  var OUT = '#3A2A20';
+  function shade(hex, f) {
+    var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    function c(v) { return Math.max(0, Math.min(255, Math.round(v * f))); }
+    return 'rgb(' + c(r) + ',' + c(g) + ',' + c(b) + ')';
+  }
+  function curls(cx, cy, rad, a0, a1, n, r, col) {
+    var h = '';
+    for (var i = 0; i < n; i++) {
+      var a = (a0 + (a1 - a0) * i / (n - 1)) * Math.PI / 180;
+      h += '<circle cx="' + (cx + rad * Math.cos(a)).toFixed(1) + '" cy="' + (cy - rad * Math.sin(a)).toFixed(1) + '" r="' + r + '" fill="' + col + '"/>';
+    }
+    return h;
+  }
+  /* the kid in base coordinates: about 100 wide, head top y≈9, feet y=170 */
+  function kidG(k, o) {
+    o = o || {};
+    var sk = SKIN[k.skin || 0], hc = HAIRC[k.hcol], h = '';
+    var top = k.top, tc = KCOL[k.tc], bc = KCOL[k.bc || 'blue'];
+    var sw = 'stroke="' + OUT + '" stroke-width="0.8"';
+    /* long hair behind the body */
+    if (k.hlen === 'long') {
+      if (k.htype === 'curly') {
+        for (var yy = 26; yy <= 74; yy += 8) { h += '<circle cx="31" cy="' + yy + '" r="7" fill="' + hc + '"/><circle cx="69" cy="' + yy + '" r="7" fill="' + hc + '"/>'; }
+        h += '<rect x="30" y="22" width="40" height="52" fill="' + hc + '"/>';
+      } else {
+        h += '<path d="M28 26 Q28 8 50 8 Q72 8 72 26 L73 78 Q50 84 27 78 Z" fill="' + hc + '"/>';
+      }
+    }
+    /* legs (skin) */
+    h += '<rect x="40" y="104" width="8.5" height="58" rx="3" fill="' + sk + '"/><rect x="51.5" y="104" width="8.5" height="58" rx="3" fill="' + sk + '"/>';
+    /* trousers / jeans / shorts / skirt */
+    var bot = k.bot;
+    if (bot === 'jeans' || bot === 'trousers') {
+      var jc = bot === 'jeans' ? '#3C64A8' : KCOL.grey;
+      h += '<path d="M37 100 L63 100 L62 160 L51.5 160 L50 112 L48.5 160 L38 160 Z" fill="' + jc + '" ' + sw + '/>';
+      if (bot === 'jeans') { h += '<path d="M43 112 L43 158 M57 112 L57 158" stroke="#9DB7E0" stroke-width="0.8" stroke-dasharray="2 2"/>'; }
+    } else if (bot === 'shorts') {
+      h += '<path d="M37 100 L63 100 L62.5 126 L51 126 L50 112 L49 126 L37.5 126 Z" fill="' + bc + '" ' + sw + '/>';
+    } else if (bot === 'skirt') {
+      h += '<path d="M38 100 L62 100 L69 132 L31 132 Z" fill="' + bc + '" ' + sw + '/><path d="M44 104 L41 130 M50 104 L50 131 M56 104 L59 130" stroke="' + shade(bc, 0.8) + '" stroke-width="0.8"/>';
+    }
+    /* shoes */
+    if (o.bare) {
+      h += '<ellipse cx="42" cy="165" rx="6.5" ry="4" fill="' + sk + '" ' + sw + '/><ellipse cx="58" cy="165" rx="6.5" ry="4" fill="' + sk + '" ' + sw + '/>';
+    } else if (k.shoes === 'boots') {
+      h += '<path d="M38.5 142 L48.5 142 L48.5 164 L50 170 L34 170 Q33 165 38.5 163 Z" fill="#6B3E1E" ' + sw + '/><path d="M51.5 142 L61.5 142 L61.5 163 Q67 165 66 170 L50 170 L51.5 164 Z" fill="#6B3E1E" ' + sw + '/>';
+    } else {
+      h += '<path d="M38 160 L48.5 160 L49 170 L34 170 Q33 164 38 162 Z" fill="#FFFFFF" ' + sw + '/><path d="M51.5 160 L62 160 Q67 164 66 170 L51 170 Z" fill="#FFFFFF" ' + sw + '/>' +
+        '<path d="M36 166 L48 166 M52 166 L64 166" stroke="#D62828" stroke-width="1.6"/>';
+    }
+    /* arms: skin, then sleeves */
+    var longSl = top === 'jumper' || top === 'shirt' || top === 'jacket';
+    h += '<path d="M37 60 L28 99" stroke="' + sk + '" stroke-width="7.5" stroke-linecap="round"/><path d="M63 60 L72 99" stroke="' + sk + '" stroke-width="7.5" stroke-linecap="round"/>';
+    var slc = top === 'dress' ? tc : tc;
+    if (longSl) {
+      h += '<path d="M37 60 L29 95" stroke="' + slc + '" stroke-width="8.5" stroke-linecap="round"/><path d="M63 60 L71 95" stroke="' + slc + '" stroke-width="8.5" stroke-linecap="round"/>';
+      if (top === 'jumper') { h += '<path d="M28.6 94 L30.2 95.4 M71.4 94 L69.8 95.4" stroke="' + shade(tc, 0.7) + '" stroke-width="5"/>'; }
+    } else {
+      h += '<path d="M37 59 L33.5 73" stroke="' + slc + '" stroke-width="9" stroke-linecap="round"/><path d="M63 59 L66.5 73" stroke="' + slc + '" stroke-width="9" stroke-linecap="round"/>';
+    }
+    h += '<circle cx="28" cy="101" r="4.6" fill="' + sk + '"/><circle cx="72" cy="101" r="4.6" fill="' + sk + '"/>';
+    /* neck */
+    h += '<rect x="45.5" y="44" width="9" height="14" fill="' + sk + '"/>';
+    /* top */
+    if (top === 'dress') {
+      h += '<path d="M36 56 Q50 51 64 56 L62 98 L70 132 L30 132 L38 98 Z" fill="' + tc + '" ' + sw + '/><path d="M38 98 L62 98" stroke="' + shade(tc, 0.75) + '" stroke-width="2"/>';
+    } else {
+      h += '<path d="M36 56 Q50 51 64 56 L63.5 106 L36.5 106 Z" fill="' + tc + '" ' + sw + '/>';
+      if (top === 'tshirt') { h += '<path d="M45 54.5 Q50 59 55 54.5" fill="none" stroke="' + shade(tc, 0.7) + '" stroke-width="1.4"/>'; }
+      if (top === 'jumper') { h += '<path d="M36.5 102 L63.5 102" stroke="' + shade(tc, 0.7) + '" stroke-width="4"/><path d="M45 54 Q50 58 55 54" fill="none" stroke="' + shade(tc, 0.7) + '" stroke-width="2.4"/>'; }
+      if (top === 'shirt') {
+        h += '<path d="M44 53.5 L50 61 L47 63 Z M56 53.5 L50 61 L53 63 Z" fill="#FFFFFF" ' + sw + '/>' +
+          '<circle cx="50" cy="70" r="1.1" fill="' + OUT + '"/><circle cx="50" cy="80" r="1.1" fill="' + OUT + '"/><circle cx="50" cy="90" r="1.1" fill="' + OUT + '"/>';
+      }
+      if (top === 'jacket') {
+        h += '<path d="M46 55 L50 62 L54 55 L54 106 L46 106 Z" fill="#FFFFFF"/><path d="M46 55 L46 106 M54 55 L54 106" stroke="' + shade(tc, 0.65) + '" stroke-width="1.6"/>' +
+          '<path d="M38 82 L45 82 M55 82 L62 82" stroke="' + shade(tc, 0.65) + '" stroke-width="1.2"/>';
+      }
+    }
+    /* scarf */
+    if (k.scarf) {
+      var scc = KCOL[k.scarf];
+      h += '<rect x="40" y="50" width="20" height="8" rx="3" fill="' + scc + '" ' + sw + '/><path d="M53 56 L60 56 L59 78 L52 78 Z" fill="' + scc + '" ' + sw + '/>' +
+        '<path d="M52.5 74 L59.5 74" stroke="' + shade(scc, 0.7) + '" stroke-width="1.2"/>';
+    }
+    /* head */
+    h += '<circle cx="31" cy="33" r="4.5" fill="' + sk + '" ' + sw + '/><circle cx="69" cy="33" r="4.5" fill="' + sk + '" ' + sw + '/>';
+    h += '<circle cx="50" cy="30" r="19" fill="' + sk + '" ' + sw + '/>';
+    /* hair on top */
+    if (k.htype === 'curly') {
+      h += curls(50, 27, 18, 168, 12, 9, 6, hc) + '<circle cx="44" cy="13" r="6" fill="' + hc + '"/><circle cx="56" cy="13" r="6" fill="' + hc + '"/>';
+    } else {
+      h += '<path d="M31 31 Q30 9 50 9 Q70 9 69 31 Q67 22 60 19 Q52 25 38 20 Q33 24 31 31 Z" fill="' + hc + '"/>';
+    }
+    /* cap (hair still shows at the sides) */
+    if (k.cap) {
+      var cc = KCOL[k.cap];
+      h += '<path d="M31 25 Q31 7 50 7 Q69 7 69 25 Z" fill="' + cc + '" ' + sw + '/><path d="M31 25 L84 25 Q84 29 78 29 L31 29 Z" fill="' + shade(cc, 0.75) + '" ' + sw + '/>' +
+        '<circle cx="50" cy="7.5" r="1.8" fill="' + shade(cc, 0.7) + '"/>';
+    }
+    /* face */
+    if (o.grin) {
+      h += '<path d="M42 39 Q50 49 58 39 Z" fill="#7A2230" ' + sw + '/><path d="M43.2 39.6 L56.8 39.6 L56 42.2 L44 42.2 Z" fill="#FFFFFF"/>';
+    } else {
+      h += '<path d="M44 40 Q50 45 56 40" fill="none" stroke="' + OUT + '" stroke-width="1.6" stroke-linecap="round"/>';
+    }
+    h += '<circle cx="43" cy="31" r="2.2" fill="' + OUT + '"/><circle cx="57" cy="31" r="2.2" fill="' + OUT + '"/>' +
+      '<path d="M50 33 Q48.6 36.6 50.6 36.8" fill="none" stroke="' + shade(sk, 0.7) + '" stroke-width="1.2" stroke-linecap="round"/>' +
+      '<circle cx="39" cy="37.5" r="2.4" fill="#F28DB2" opacity="0.35"/><circle cx="61" cy="37.5" r="2.4" fill="#F28DB2" opacity="0.35"/>';
+    if (k.gl) {
+      h += '<circle cx="43" cy="31" r="5.6" fill="#FFFFFF" fill-opacity="0.25" stroke="#1A1A1A" stroke-width="1.7"/><circle cx="57" cy="31" r="5.6" fill="#FFFFFF" fill-opacity="0.25" stroke="#1A1A1A" stroke-width="1.7"/>' +
+        '<path d="M48.6 31 L51.4 31 M37.4 30 L32 29 M62.6 30 L68 29" stroke="#1A1A1A" stroke-width="1.5"/>';
+    }
+    return h;
+  }
+  /* tall kids are drawn bigger on the same ground line, so tall / short is easy to compare */
+  function kidSvg(k, cls, o) {
+    var s = k.tall ? 1.1 : 0.84;
+    return '<svg class="kidsvg' + (cls ? ' ' + cls : '') + '" viewBox="0 0 100 200" aria-hidden="true"><line x1="4" y1="196" x2="96" y2="196" stroke="var(--line)" stroke-width="1.5"/>' +
+      '<g transform="translate(50 195) scale(' + s + ') translate(-50 -170)">' + kidG(k, o) + '</g></svg>';
+  }
+
+  /* the class: 5 girls, 5 boys (names from the MEB book's Theme 3) */
+  var KIDS = [
+    { n: 'Lara', g: 'girl', tall: true, hlen: 'long', htype: 'straight', hcol: 'brown', gl: false, top: 'jacket', tc: 'green', bot: 'jeans', shoes: 'boots', cap: null, scarf: null, skin: 0 },
+    { n: 'Melissa', g: 'girl', tall: false, hlen: 'long', htype: 'curly', hcol: 'black', gl: true, top: 'dress', tc: 'yellow', bot: null, shoes: 'trainers', cap: null, scarf: null, skin: 2 },
+    { n: 'Asya', g: 'girl', tall: true, hlen: 'short', htype: 'straight', hcol: 'black', gl: true, top: 'jumper', tc: 'red', bot: 'jeans', shoes: 'trainers', cap: null, scarf: 'blue', skin: 1 },
+    { n: 'Julia', g: 'girl', tall: false, hlen: 'short', htype: 'curly', hcol: 'red', gl: false, top: 'tshirt', tc: 'purple', bot: 'shorts', bc: 'blue', shoes: 'trainers', cap: null, scarf: null, skin: 0 },
+    { n: 'Lila', g: 'girl', tall: true, hlen: 'long', htype: 'curly', hcol: 'blond', gl: false, top: 'tshirt', tc: 'white', bot: 'skirt', bc: 'pink', shoes: 'boots', cap: null, scarf: 'yellow', skin: 0 },
+    { n: 'Tom', g: 'boy', tall: true, hlen: 'short', htype: 'straight', hcol: 'blond', gl: false, top: 'tshirt', tc: 'blue', bot: 'shorts', bc: 'grey', shoes: 'trainers', cap: 'red', scarf: null, skin: 0 },
+    { n: 'Ali', g: 'boy', tall: false, hlen: 'short', htype: 'curly', hcol: 'black', gl: true, top: 'jumper', tc: 'green', bot: 'jeans', shoes: 'trainers', cap: null, scarf: null, skin: 2 },
+    { n: 'Kevin', g: 'boy', tall: true, hlen: 'short', htype: 'curly', hcol: 'brown', gl: false, top: 'shirt', tc: 'yellow', bot: 'trousers', shoes: 'boots', cap: null, scarf: 'red', skin: 3 },
+    { n: 'Sami', g: 'boy', tall: false, hlen: 'short', htype: 'straight', hcol: 'brown', gl: true, top: 'jacket', tc: 'orange', bot: 'jeans', shoes: 'boots', cap: 'blue', scarf: null, skin: 1 },
+    { n: 'Emre', g: 'boy', tall: true, hlen: 'short', htype: 'straight', hcol: 'black', gl: false, top: 'jumper', tc: 'purple', bot: 'trousers', shoes: 'trainers', cap: null, scarf: 'green', skin: 1 }
+  ];
+  var MCOL = { green: '#4CB944', blue: '#3A86FF', purple: '#9B5DE5', orange: '#FB8B24', pink: '#F15BB5' };
+  function spread(n, a, b) { var r = []; for (var i = 0; i < n; i++) { r.push(n === 1 ? (a + b) / 2 : a + (b - a) * i / (n - 1)); } return r; }
+  MCOL.grey = '#B8C0C8';
+  var BCOLS = ['green', 'blue', 'purple', 'orange', 'pink'];
+  var CCOL = { red: '#E63946', yellow: '#FFD23F', blue: '#1F4FB8' };
+  function mSvg(m, cls) {
+    var c = MCOL[m.col], d = shade(c, 0.7), h = '', s = 'stroke="#2B2B2B" stroke-width="2.5"';
+    /* wings and tail behind everything */
+    if (m.wings) {
+      var wc = '#DCD3EC';
+      h += '<path d="M62 92 L10 44 L24 82 L4 98 L30 106 L20 128 L58 122 Z" fill="' + wc + '" ' + s + ' stroke-linejoin="round"/>' +
+        '<path d="M138 92 L190 44 L176 82 L196 98 L170 106 L180 128 L142 122 Z" fill="' + wc + '" ' + s + ' stroke-linejoin="round"/>';
+    }
+    if (m.tail) {
+      h += '<path d="M140 146 Q184 154 186 184" fill="none" stroke="#2B2B2B" stroke-width="13" stroke-linecap="round"/>' +
+        '<path d="M140 146 Q184 154 186 184" fill="none" stroke="' + d + '" stroke-width="8" stroke-linecap="round"/>' +
+        '<path d="M176 182 L188 202 L196 178 Z" fill="' + d + '" ' + s + ' stroke-linejoin="round"/>';
+    }
+    /* horns */
+    spread(m.horns, 66, 134).forEach(function (x) { h += '<path d="M' + (x - 9) + ' 62 L' + x + ' 22 L' + (x + 9) + ' 62 Z" fill="#F4E6C8" ' + s + ' stroke-linejoin="round"/>'; });
+    /* legs (+ boots) */
+    var lsp = m.legs === 1 ? 0 : Math.min(96, (m.legs - 1) * 30), fr = m.legs === 1 ? 13 : Math.min(12, lsp / (m.legs - 1) / 2 - 1);
+    spread(m.legs, 100 - lsp / 2, 100 + lsp / 2).forEach(function (x) {
+      h += '<rect x="' + (x - 6) + '" y="150" width="12" height="40" rx="5" fill="' + d + '" ' + s + '/>';
+      if (m.boots) {
+        var bc = CCOL[m.boots];
+        h += '<rect x="' + (x - 8) + '" y="170" width="16" height="20" rx="3" fill="' + bc + '" ' + s + '/><ellipse cx="' + (x + 1) + '" cy="192" rx="' + (fr + 2).toFixed(1) + '" ry="6.5" fill="' + bc + '" ' + s + '/>';
+      } else {
+        h += '<ellipse cx="' + x + '" cy="192" rx="' + fr.toFixed(1) + '" ry="6" fill="' + d + '" ' + s + '/>';
+      }
+    });
+    /* arms */
+    var L = Math.ceil(m.arms / 2), R = Math.floor(m.arms / 2);
+    function arm(side, i) {
+      var x0 = side < 0 ? 52 : 148, y0 = 96 + i * 20, x1 = side < 0 ? 14 : 186, y1 = 74 + i * 22;
+      var p = 'M' + x0 + ' ' + y0 + ' Q' + (x0 + side * 22) + ' ' + (y0 + 6) + ' ' + x1 + ' ' + y1;
+      return '<path d="' + p + '" fill="none" stroke="#2B2B2B" stroke-width="13" stroke-linecap="round"/><path d="' + p + '" fill="none" stroke="' + d + '" stroke-width="8" stroke-linecap="round"/>' +
+        '<circle cx="' + x1 + '" cy="' + y1 + '" r="8" fill="' + d + '" ' + s + '/>';
+    }
+    for (var i = 0; i < L; i++) { h += arm(-1, i); }
+    for (var j = 0; j < R; j++) { h += arm(1, j); }
+    /* body */
+    h += '<ellipse cx="100" cy="108" rx="58" ry="58" fill="' + c + '" ' + s + '/><ellipse cx="100" cy="128" rx="34" ry="26" fill="#FFFFFF" opacity="0.18"/>';
+    /* scarf under the mouth */
+    if (m.scarf) {
+      var sc = CCOL[m.scarf], st = m.scarf === 'yellow' ? '#C99A10' : '#FFFFFF';
+      h += '<path d="M118 160 L134 156 L142 190 L126 194 Z" fill="' + sc + '" ' + s + '/>' +
+        '<path d="M48 142 Q100 172 152 142 L152 156 Q100 186 48 156 Z" fill="' + sc + '" ' + s + ' stroke-linejoin="round"/>' +
+        '<path d="M124 172 L138 169 M127 182 L141 179" stroke="' + st + '" stroke-width="3"/>';
+    }
+    /* eyes */
+    var span = m.eyes === 1 ? 0 : Math.min(84, (m.eyes - 1) * 30), er = m.eyes === 1 ? 17 : Math.min(14, span / (m.eyes - 1) / 2 - 1.5);
+    spread(m.eyes, 100 - span / 2, 100 + span / 2).forEach(function (x) {
+      h += '<circle cx="' + x.toFixed(1) + '" cy="88" r="' + er.toFixed(1) + '" fill="#FFFFFF" ' + s + '/><circle cx="' + x.toFixed(1) + '" cy="' + (88 + er * 0.25).toFixed(1) + '" r="' + (er * 0.45).toFixed(1) + '" fill="#2B2B2B"/>';
+    });
+    /* mouth and teeth */
+    h += '<path d="M70 124 Q100 152 130 124 Z" fill="#5A1E2A" ' + s + ' stroke-linejoin="round"/>';
+    spread(m.teeth, 80, 120).forEach(function (x) { h += '<path d="M' + (x - 5) + ' 125 L' + x + ' 136 L' + (x + 5) + ' 125 Z" fill="#FFFFFF" stroke="#2B2B2B" stroke-width="1.2"/>'; });
+    /* cap on top */
+    if (m.cap) {
+      var cc = CCOL[m.cap];
+      h += '<path d="M68 60 Q68 26 100 26 Q132 26 132 60 Z" fill="' + cc + '" ' + s + '/><path d="M68 60 L152 60 Q154 70 142 70 L68 70 Z" fill="' + shade(cc, 0.75) + '" ' + s + ' stroke-linejoin="round"/><circle cx="100" cy="26" r="4" fill="' + shade(cc, 0.75) + '"/>';
+    }
+    if (!m.big) { h = '<g transform="translate(100 204) scale(0.8) translate(-100 -204)">' + h + '</g>'; }
+    return '<svg class="monster' + (cls ? ' ' + cls : '') + '" viewBox="0 0 200 205" aria-hidden="true">' + h + '</svg>';
+  }
+
+
+
+  /* ===== pictures for the items ===== */
+  function vary(k, d) { var o = {}; Object.keys(k).forEach(function (x) { o[x] = k[x]; }); Object.keys(d).forEach(function (x) { o[x] = d[x]; }); return o; }
+  function byName(n) { return KIDS.filter(function (k) { return k.n === n; })[0]; }
+  function kidVis(n) { return kidSvg(byName(n)) + '<span class="vname">' + n + '</span>'; }
+  function mVis(m) { return mSvg(m); }
+  /* answer cards: a drawing + a name or number (the drawing is the answer button) */
+  function card(label, svg, ok) { return { t: label, ok: !!ok, html: svg + '<span class="pname">' + label + '</span>' }; }
+  function mBase() { return { col: 'grey', big: true, eyes: 2, horns: 0, arms: 2, legs: 2, teeth: 0, tail: false, wings: false, cap: null, scarf: null, boots: null }; }
+  function M(o) { return vary(mBase(), o); }
+
+  /* Part 2 monsters */
+  var M1 = M({ col: 'green', eyes: 3, horns: 2, arms: 4, legs: 2, teeth: 2 });
+  var M2 = M({ col: 'orange', eyes: 1, horns: 0, arms: 2, legs: 4, teeth: 4, tail: true });
+  var M3 = M({ col: 'blue', big: false, eyes: 2, horns: 1, arms: 2, legs: 3, teeth: 0, wings: true });
+  var M4 = M({ col: 'pink', eyes: 4, horns: 3, arms: 0, legs: 2, teeth: 1, scarf: 'yellow' });
+
+  /* Part 5 reading: 6 children, 2 are lost; each other child differs from them by one detail */
+  var MERT = { g: 'boy', tall: false, hlen: 'short', htype: 'straight', hcol: 'brown', gl: false, top: 'jacket', tc: 'blue', bot: 'shorts', bc: 'grey', shoes: 'trainers', cap: 'green', scarf: null, skin: 0 };
+  var ELIF = { g: 'girl', tall: true, hlen: 'long', htype: 'curly', hcol: 'black', gl: true, top: 'jumper', tc: 'purple', bot: 'jeans', shoes: 'boots', cap: null, scarf: null, skin: 1 };
+  var RKIDS = [vary(MERT, { cap: null }), vary(ELIF, { gl: false }), ELIF, vary(MERT, { tc: 'red' }), MERT, vary(ELIF, { hlen: 'short' })];
+  function rkidOpts(right) { return RKIDS.map(function (k, i) { return card('Number ' + (i + 1), kidSvg(k), i + 1 === right); }); }
+  var READ_HTML = '<div class="readbox"><p class="bh">📢 <b>Lost at the park!</b></p>' +
+    '<p>Attention, please! Two children are lost in the park. Their names are Mert and Elif. Mert is seven. He is short. He has got short straight brown hair. ' +
+    'He wears a blue jacket, grey shorts and a green cap. Elif is Mert’s sister. She is ten. She is tall and she has got long curly black hair. She wears glasses. ' +
+    'She wears a purple jumper, jeans and boots. Their dad is next to the café. Thank you!</p></div>';
+
+  /* Part 8 detective: the five boys, and a monster lineup */
+  function boyOpts(right) { return KIDS.filter(function (k) { return k.g === 'boy'; }).map(function (k) { return card(k.n, kidSvg(k), k.n === right); }); }
+  var LINEUP = [
+    ['Bobo', M({ col: 'green', eyes: 2, horns: 2, arms: 2, legs: 3, teeth: 2, tail: true })],
+    ['Zuzu', M({ col: 'blue', big: false, eyes: 3, horns: 0, arms: 4, legs: 2, teeth: 0, wings: true })],
+    ['Momo', M({ col: 'purple', eyes: 3, horns: 0, arms: 2, legs: 2, teeth: 3, tail: true, cap: 'red' })],
+    ['Fizz', M({ col: 'orange', eyes: 3, horns: 2, arms: 4, legs: 2, teeth: 1, scarf: 'blue' })],
+    ['Gogo', M({ col: 'pink', eyes: 1, horns: 3, arms: 0, legs: 4, teeth: 4 })],
+    ['Lulu', M({ col: 'green', big: false, eyes: 5, horns: 0, arms: 2, legs: 1, teeth: 2, tail: true, boots: 'yellow' })],
+    ['Pip', M({ col: 'blue', eyes: 2, horns: 0, arms: 6, legs: 2, teeth: 0, wings: true })],
+    ['Zork', M({ col: 'purple', big: false, eyes: 3, horns: 4, arms: 2, legs: 3, teeth: 2 })]
+  ];
+  function lineupOpts(right) { return LINEUP.map(function (p) { return card(p[0], mSvg(p[1]), p[0] === right); }); }
+
+  var HUNT = hunt('This is my monster, Zuzu. It is small and it has|is blue. It have|has got three eye|eyes and four arms. It hasn’t got a tail. My friend Kevin is tall. He has got short curly brown hair. He wear|wears a yellow shirt and boots. He has got big foots|feet and long arms.');
+
+  var PARTS = [
+    {
+      h: 'Part 1: My body', tr: 'Bölüm 1: Vücudun bölümleri. one foot → two feet (ayak) · one tooth → two teeth (diş) · an ear (kulak) · a hand (el)',
+      task: 'Look at the picture. Choose the right word.',
+      items: [
+        choice('one foot · two ___', [T('foots'), T('feet', true), T('feets')], { vis: '🦶🦶' }),
+        choice('one tooth · three ___', [T('teeth', true), T('tooths'), T('teeths')], { vis: '🦷🦷🦷' }),
+        choice('What is it? — It’s an ___.', [T('eye'), T('arm'), T('ear', true)], { vis: '👂' }),
+        choice('What is it? — It’s a ___.', [T('hand', true), T('foot'), T('leg')], { vis: '✋' })
+      ]
+    },
+    {
+      h: 'Part 2: Look at the monster', tr: 'Bölüm 2: Canavara bak ve say. It has got… = …si var · It hasn’t got… = …si yok · It is wearing… = …giyiyor',
+      task: 'Look at the monster. Count carefully. Choose the right answer.',
+      items: [
+        choice('How many eyes has it got?', [T('It has got two eyes.'), T('It has got three eyes.', true), T('It is three eyes.')], { vis: mVis(M1) }),
+        choice('Has it got horns?', [T('Yes, it has.'), T('No, it isn’t.'), T('No, it hasn’t.', true)], { vis: mVis(M2) }),
+        choice('What does it look like?', [T('It has got two horns and wings.'), T('It has got one horn and wings.', true), T('It has got one horn. It hasn’t got wings.')], { vis: mVis(M3) }),
+        choice('Is it wearing a scarf?', [T('Yes, it is.', true), T('Yes, it has.'), T('No, it isn’t.')], { vis: mVis(M4) })
+      ]
+    },
+    {
+      h: 'Part 3: is or has got?', tr: 'Bölüm 3: is → boy, renk (tall, short, green) · has got → sahip olunan şey (hair, eyes, legs). Dikkat: She is short (kısa boylu) · She has got short hair (kısa saçlı)',
+      task: 'Look at the picture. Choose “is” or “has got”.',
+      items: [
+        choice('Lara ___ tall.', [T('is', true), T('has got'), T('have got')], { vis: kidVis('Lara') }),
+        choice('Julia ___ short curly red hair.', [T('is'), T('has got', true), T('have got')], { vis: kidVis('Julia') }),
+        choice('Melissa ___ short.', [T('has got'), T('is got'), T('is', true)], { vis: kidVis('Melissa') }),
+        choice('The monster ___ four arms.', [T('is'), T('has got', true), T('have got')], { vis: mVis(M1) })
+      ]
+    },
+    {
+      h: 'Part 4: Clothes', tr: 'Bölüm 4: Kıyafetler. He / She wears… (giyer) · jeans, trousers, shorts, boots → önüne “a” gelmez',
+      task: 'Look at the picture. Choose the right answer.',
+      items: [
+        choice('What does Sami wear?', [T('He wears an orange jumper, shorts and a blue cap.'), T('He wears an orange jacket, jeans and a blue cap.', true), T('He wears an orange jacket, jeans and a red cap.')], { vis: kidVis('Sami') }),
+        choice('Kevin wears a yellow shirt, grey ___ and boots.', [T('trousers', true), T('a trousers'), T('trouser')], { vis: kidVis('Kevin') }),
+        choice('Tom ___ a red cap.', [T('wear'), T('wears', true), T('is wear')], { vis: kidVis('Tom') }),
+        choice('What do you wear on rainy days?', [T('I wears boots and a jacket.'), T('I wear a boots and a jacket.'), T('I wear boots and a jacket.', true)], { vis: '🌧️☔' })
+      ]
+    },
+    {
+      h: 'Part 5: Lost at the park!', tr: 'Bölüm 5: Duyuruyu oku. Kayıp iki çocuğu resimlerde bul. Sonra soruları cevapla.',
+      task: 'Read the announcement. Find the two lost children. Then answer the questions.',
+      intro: READ_HTML,
+      items: [
+        choice('Which child is Mert?', rkidOpts(5)),
+        choice('Which child is Elif?', rkidOpts(3)),
+        choice('How old is Elif?', [T('She is seven.'), T('She is ten.', true), T('She has got ten.')]),
+        choice('Where is their dad?', [T('He is next to the café.', true), T('He is at the ticket office.'), T('He is in the car park.')]),
+        choice('Has Elif got short hair?', [T('Yes, she has.'), T('No, she isn’t.'), T('No, she hasn’t. She has got long hair.', true)])
+      ]
+    },
+    {
+      h: 'Part 6: Make the sentence', tr: 'Bölüm 6: Kelimelere doğru sırayla dokun. Çizgideki bir kelimeye dokunursan geri alırsın. Sonra doğru cevabı seç.', task: 'Tap the words in the right order. Then choose the right answer.',
+      items: [
+        tiles(['What', 'does', 'he', 'look', 'like'], '?', 'Anlamı: “O nasıl görünüyor?”'),
+        tiles(['How', 'many', 'legs', 'has', 'it', 'got'], '?', 'Anlamı: “Kaç bacağı var?”'),
+        tiles(['She', 'has', 'got', 'long', 'brown', 'hair'], '.', 'Anlamı: “Uzun kahverengi saçı var.”'),
+        choice('Make it negative: “It has got a tail.”', [T('It doesn’t got a tail.'), T('It hasn’t got a tail.', true), T('It isn’t got a tail.')])
+      ]
+    },
+    {
+      h: 'Part 7: Error hunt', tr: 'Bölüm 7: Metinde 5 hata var. Yanlış kelimelere dokun. (Yanlış dokunursan tekrar dokunup geri al.)', task: 'There are 5 mistakes in the text. Tap the wrong words.',
+      hunt: HUNT,
+      items: []
+    },
+    {
+      h: 'Part 8: Detective', tr: 'Bölüm 8: Dedektif — ipuçlarını oku. Resimlere iyi bak. Kim olduğunu bul. (Yes = evet · No = hayır)', task: 'Read the clues. Look at the pictures carefully. Who is it?',
+      items: [
+        choice('Who is he?', boyOpts('Sami'), { clues: ['Has he got curly hair? — No, he hasn’t.', 'Does he wear a cap? — Yes, he does.', 'What does he wear? — He wears jeans.'] }),
+        choice('Who ate the birthday cake? 🎂', lineupOpts('Fizz'), { clues: ['Is it big? — Yes, it is.', 'Has it got a tail? — No, it hasn’t.', 'How many eyes has it got? — It has got three eyes.'] })
+      ]
+    }
+  ];
+
+  /* ===== BONUS (optional): wears vs is wearing · had / ate (past) ===== */
+  var BONUS = [
+    {
+      h: 'B1: Now, every day, before', tr: 'Bonus 1: 🔴 right now → is wearing (şu an giyiyor) · 📅 every day → wears (her gün giyer) · ⏪ before / yesterday → had, ate (geçmiş)',
+      task: 'Look at the time word. Choose the right answer.',
+      intro: '<div class="readbox"><p class="bh">📅 Every day Tom <b>wears</b> trainers. · 🔴 Look! Today he <b>is wearing</b> boots.</p><p class="bh">⏪ Before, the monster <b>had</b> two horns. · Blip <b>ate</b> the cake! (eat → ate · have → had)</p></div>',
+      items: [
+        choice('Look! Right now Tom ___ a red cap. 🔴', [T('is wearing', true), T('wears'), T('wearing')]),
+        choice('Every day Tom ___ trainers to school. 📅', [T('is wearing'), T('wears', true), T('wear')]),
+        choice('Before, the monster ___ two horns. Now it has got four. ⏪', [T('has'), T('haved'), T('had', true)]),
+        choice('Who ___ the birthday cake yesterday? ⏪', [T('ate', true), T('eated'), T('eats')]),
+        choice('Did it have wings before? — No, it ___.', [T('doesn’t'), T('didn’t', true), T('hasn’t')]),
+        choice('What is the monster doing right now?', [T('It ate the cake now.'), T('It eats cake yesterday.'), T('It’s eating the cake.', true)])
+      ]
+    }
+  ];
+
+  var partsEl = document.getElementById('parts');
+  var progressEl = document.getElementById('progress');
+  var warnEl = document.getElementById('warn');
+  var seeBtn = document.getElementById('see');
+  var resultsEl = document.getElementById('results');
+  var nameEl = document.getElementById('sname');
+  var sendMsg = document.getElementById('sendmsg');
+  var resendBtn = document.getElementById('resend');
+  var SEE_LABEL = 'Send my homework / Ödevimi gönder';
+
+  var flat = [], bonusFlat = [], hunts = [];
+  var locked = false, warned = false, attempt = 0, payload = null;
+
+  function choiceLi(item, li) {
+    item.order = item.shuffle ? shuffle(item.opts.map(function (o, i) { return i; })) : item.opts.map(function (o, i) { return i; });
+    item.sel = null;
+    item.btns = [];
+    li.appendChild(el('p', 'prompt', item.prompt));
+    if (item.tr) { li.appendChild(trLine(item.tr)); }
+    if (item.vis) { var v = el('div', 'vis'); v.innerHTML = item.vis; li.appendChild(v); }
+    if (item.clues) {
+      var ul = el('ul', 'clues');
+      item.clues.forEach(function (c) { ul.appendChild(el('li', '', c)); });
+      li.appendChild(ul);
+    }
+    var cards = item.opts[0].html !== undefined;
+    var box = el('div', cards ? 'opts pcards' : 'opts');
+    item.order.forEach(function (oi) {
+      var o = item.opts[oi];
+      var b = el('button', cards ? 'o pcard' : 'o', cards ? undefined : o.t);
+      if (cards) { b.innerHTML = o.html; b.setAttribute('aria-label', o.t); }
+      b.type = 'button';
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function () {
+        if (locked) { return; }
+        item.sel = oi;
+        item.btns.forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+        b.setAttribute('aria-pressed', 'true');
+        updateProgress();
+      });
+      item.btns.push(b);
+      box.appendChild(b);
+    });
+    li.appendChild(box);
+  }
+
+  function huntBox(h) {
+    h.sel = {};
+    var hb = el('div', 'readbox hunt');
+    h.words.forEach(function (w, i) {
+      var b = el('button', 'hw', w);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function () {
+        if (locked) { return; }
+        h.sel[i] = !h.sel[i];
+        b.setAttribute('aria-pressed', h.sel[i] ? 'true' : 'false');
+      });
+      hb.appendChild(b);
+    });
+    return hb;
+  }
+
+  function build() {
+    partsEl.innerHTML = '';
+    flat = []; hunts = [];
+    var n = 0;
+    PARTS.forEach(function (part) {
+      var sec = el('section', 'part');
+      sec.appendChild(el('h2', '', part.h));
+      sec.appendChild(el('p', 'task', part.task));
+      sec.appendChild(trLine(part.tr));
+      if (part.intro) { sec.insertAdjacentHTML('beforeend', part.intro); }
+      if (part.hunt) { hunts.push(part.hunt); sec.appendChild(huntBox(part.hunt)); }
+      if (part.inline) {
+        var rb = el('div', 'readbox inline');
+        part.inline.forEach(function (seg) {
+          if (typeof seg === 'string') { rb.appendChild(document.createTextNode(seg)); return; }
+          var item = part.items[seg];
+          n++;
+          item.n = n;
+          flat.push(item);
+          item.order = item.opts.map(function (o, i) { return i; });
+          item.sel = null;
+          item.btns = [];
+          var g = el('span', 'igap');
+          g.appendChild(el('span', 'ignum', String(n)));
+          item.order.forEach(function (oi) {
+            var o = item.opts[oi];
+            var b = el('button', 'oi', o.t);
+            b.type = 'button';
+            b.setAttribute('aria-pressed', 'false');
+            b.addEventListener('click', function () {
+              if (locked) { return; }
+              item.sel = oi;
+              item.btns.forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+              b.setAttribute('aria-pressed', 'true');
+              g.classList.add('done');
+              updateProgress();
+            });
+            item.btns.push(b);
+            g.appendChild(b);
+          });
+          rb.appendChild(g);
+        });
+        sec.appendChild(rb);
+      }
+      if (part.items.length && !part.inline) {
+        var ol = el('ol', 'items');
+        part.items.forEach(function (item) {
+          n++;
+          item.n = n;
+          flat.push(item);
+          var li = document.createElement('li');
+          li.setAttribute('data-n', String(n));
+          if (item.type === 'choice') { choiceLi(item, li); }
+          else { tilesState(item); item.li = li; renderTiles(item); }
+          ol.appendChild(li);
+        });
+        sec.appendChild(ol);
+      }
+      partsEl.appendChild(sec);
+    });
+    progressEl.textContent = 'Answered 0 of ' + flat.length;
+    buildBonus();
+  }
+
+  function buildBonus() {
+    bonusFlat = [];
+    if (!BONUS.length) { return; }
+    var wrap = el('section', 'bonus');
+    wrap.appendChild(el('h2', '', '⭐ Bonus section (optional)'));
+    wrap.appendChild(el('p', 'task', 'Extra puzzles for curious minds. Try them if you want!'));
+    wrap.appendChild(trLine('Meraklılar için ekstra bulmacalar. İstersen dene!'));
+    var bn = 0;
+    BONUS.forEach(function (part) {
+      var sec = el('div', 'part');
+      sec.appendChild(el('h3', '', part.h));
+      sec.appendChild(el('p', 'task', part.task));
+      sec.appendChild(trLine(part.tr));
+      if (part.intro) { sec.insertAdjacentHTML('beforeend', part.intro); }
+      var ol = el('ol', 'items');
+      part.items.forEach(function (item) {
+        bn++;
+        item.n = 'B' + bn;
+        bonusFlat.push(item);
+        var li = document.createElement('li');
+        li.setAttribute('data-n', item.n);
+        choiceLi(item, li);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      wrap.appendChild(sec);
+    });
+    partsEl.appendChild(wrap);
+  }
+
+  function tilesState(item) {
+    var arr, same;
+    do {
+      arr = shuffle(item.words.map(function (w, i) { return { id: i, text: w }; }));
+      same = arr.every(function (t, k) { return t.id === k; });
+    } while (same);
+    item.pool = arr;
+    item.placed = [];
+  }
+  function renderTiles(item) {
+    var li = item.li;
+    li.innerHTML = '';
+    if (item.tr) { li.appendChild(trLine(item.tr)); }
+    var line = el('div', 'line');
+    item.placed.forEach(function (tile) {
+      var b = el('button', 'tile', tile.text);
+      b.type = 'button';
+      b.disabled = locked;
+      b.addEventListener('click', function () {
+        if (locked) { return; }
+        item.placed = item.placed.filter(function (t) { return t !== tile; });
+        item.pool.push(tile);
+        renderTiles(item);
+        updateProgress();
+      });
+      line.appendChild(b);
+    });
+    line.appendChild(el('span', 'end', item.end));
+    var pool = el('div', 'pool');
+    item.pool.forEach(function (tile) {
+      var b = el('button', 'tile', tile.text);
+      b.type = 'button';
+      b.disabled = locked;
+      b.addEventListener('click', function () {
+        if (locked) { return; }
+        item.pool = item.pool.filter(function (t) { return t !== tile; });
+        item.placed.push(tile);
+        renderTiles(item);
+        updateProgress();
+      });
+      pool.appendChild(b);
+    });
+    li.appendChild(line);
+    li.appendChild(pool);
+  }
+
+  function isAnswered(it) { return it.type === 'choice' ? it.sel !== null : it.placed.length === it.words.length; }
+  function updateProgress() {
+    var done = flat.filter(isAnswered).length;
+    progressEl.textContent = 'Answered ' + done + ' of ' + flat.length;
+    if (done === flat.length && warned) { warned = false; warnEl.textContent = ''; seeBtn.textContent = SEE_LABEL; }
+  }
+  function row(label, text) {
+    var r = el('div', 'row');
+    r.appendChild(el('span', 'lab', label));
+    r.appendChild(el('span', '', text));
+    return r;
+  }
+  function verdictNode(state) {
+    return el('p', 'verdict ' + (state === 'ok' ? 'ok' : 'bad'), state === 'ok' ? '✓ Doğru' : (state === 'bad' ? '✗ Yanlış' : '– Cevapsız'));
+  }
+
+  function send() {
+    if (!SHEET_URL || SHEET_URL.indexOf('https://script.google.com/') !== 0) {
+      sendMsg.className = 'sendmsg bad';
+      sendMsg.textContent = 'Bu sayfa henüz öğretmenin tablosuna bağlı değil. Öğretmenine haber ver.';
+      return;
+    }
+    sendMsg.className = 'sendmsg';
+    sendMsg.textContent = 'Gönderiliyor…';
+    resendBtn.hidden = true;
+    fetch(SHEET_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    }).then(function () {
+      sendMsg.className = 'sendmsg ok';
+      sendMsg.textContent = '✓ Ödevin öğretmenine gönderildi. Teşekkürler!';
+    }, function () {
+      sendMsg.className = 'sendmsg bad';
+      sendMsg.textContent = 'Gönderilemedi. İnternet bağlantını kontrol et ve tekrar dene.';
+      resendBtn.hidden = false;
+    });
+  }
+
+  function choiceResult(item, box, lines, wrong) {
+    var r = item.opts.filter(function (o) { return o.ok; })[0].t;
+    var mine = item.sel === null ? null : item.opts[item.sel].t;
+    var st = mine === null ? 'none' : (item.opts[item.sel].ok ? 'ok' : 'bad');
+    var q = item.prompt + (item.clues ? ' (' + item.clues.join(' ') + ')' : '');
+    var d = el('div', 'ritem');
+    d.appendChild(el('p', 'rq', item.n + '. ' + q));
+    d.appendChild(verdictNode(st));
+    d.appendChild(row('Senin cevabın:', mine || '—'));
+    if (st !== 'ok') { d.appendChild(row('Doğru cevap:', r)); if (wrong) { wrong.push(item.n + ' (' + (mine || '—') + ' → ' + r + ')'); } }
+    lines.push(item.n + '. ' + q + ' | ' + (st === 'ok' ? 'correct' : (st === 'none' ? 'no answer' : 'wrong: ' + mine)));
+    box.appendChild(d);
+    return st === 'ok';
+  }
+
+  function showResults() {
+    locked = true;
+    attempt++;
+    document.querySelectorAll('.items button, .hunt button, .igap button').forEach(function (b) { b.disabled = true; });
+    nameEl.disabled = true;
+    var correct = 0, wrong = [], lines = [], total = 0;
+    var out = document.getElementById('res-parts');
+    out.innerHTML = '';
+    PARTS.forEach(function (part) {
+      var box = el('div', 'rpart');
+      box.appendChild(el('h3', '', part.h));
+      if (part.hunt) {
+        var h = part.hunt, found = 0, extra = 0;
+        Object.keys(h.sel).forEach(function (k) { if (h.sel[k]) { if (h.wrong[k]) { found++; } else { extra++; } } });
+        var hs = Math.max(0, found - extra);
+        correct += hs; total += 5;
+        var hd = el('div', 'ritem');
+        hd.appendChild(el('p', 'rq', '5 hatanın ' + found + ' tanesini buldun' + (extra ? ', ' + extra + ' doğru kelimeyi yanlış sandın' : '') + '.'));
+        Object.keys(h.wrong).forEach(function (k) { hd.appendChild(row((h.sel[k] ? '✓ ' : '✗ ') + h.words[k] + ' →', h.wrong[k])); });
+        box.appendChild(hd);
+        lines.push('Error hunt: found ' + found + '/5, wrong taps ' + extra);
+        if (hs < 5) { wrong.push('Error hunt ' + found + '/5 found, ' + extra + ' wrong taps'); }
+      }
+      part.items.forEach(function (item) {
+        total++;
+        if (item.type === 'choice') {
+          if (choiceResult(item, box, lines, wrong)) { correct++; }
+        } else {
+          var full = item.placed.length === item.words.length;
+          var right = item.words.join(' ') + item.end;
+          var mine = item.placed.length ? item.placed.map(function (t) { return t.text; }).join(' ') + item.end : null;
+          var st = full && item.placed.every(function (t, k) { return t.id === k; }) ? 'ok' : (full ? 'bad' : 'none');
+          if (st === 'ok') { correct++; } else { wrong.push(item.n + ' (' + (mine || '—') + ' → ' + right + ')'); }
+          var d = el('div', 'ritem');
+          d.appendChild(el('p', 'rq', item.n + '. ' + right));
+          d.appendChild(verdictNode(st));
+          d.appendChild(row('Senin cevabın:', mine || '—'));
+          if (st !== 'ok') { d.appendChild(row('Doğru cevap:', right)); }
+          lines.push(item.n + '. ' + right + ' | ' + (st === 'ok' ? 'correct' : (st === 'none' ? 'no answer' : 'wrong: ' + mine)));
+          box.appendChild(d);
+        }
+      });
+      out.appendChild(box);
+    });
+    /* bonus */
+    var bonus = 0, bonusTried = false;
+    var bbox = el('div', 'rpart bonus');
+    bbox.appendChild(el('h3', '', '⭐ Bonus'));
+    var bl = [];
+    bonusFlat.forEach(function (item) {
+      if (item.sel !== null) { bonusTried = true; }
+      if (choiceResult(item, bbox, bl, null)) { bonus++; }
+    });
+    lines = lines.concat(bl);
+    bbox.insertBefore(el('p', 'score', bonusTried ? 'Bonusta ' + bonusFlat.length + ' sorudan ' + bonus + ' tanesini doğru yaptın.' : 'Bonusu denemedin. Sorun değil!'), bbox.children[1]);
+    if (BONUS.length) { out.appendChild(bbox); }
+
+    document.getElementById('score').textContent = total + ' sorudan ' + correct + ' tanesini doğru yaptın.';
+    document.getElementById('praise').textContent = correct === total ? 'Harikasın! Hepsi doğru.' : (correct >= Math.round(total * 0.8) ? 'Çok iyi! Yanlış yaptıklarına bir daha bak.' : 'Güzel deneme! Yanlışlara bakıp tekrar dene.');
+    payload = {
+      sheet: SHEET_TAB,
+      homework: HOMEWORK_ID,
+      name: nameEl.value.trim(),
+      score: correct,
+      total: total,
+      attempt: attempt,
+      wrong: wrong.join('; '),
+      details: lines.join('\n'),
+      bonus: bonusTried ? bonus : '',
+      bonusTotal: bonusFlat.length
+    };
+    resultsEl.hidden = false;
+    seeBtn.hidden = true;
+    warnEl.textContent = '';
+    resultsEl.focus();
+    resultsEl.scrollIntoView();
+    send();
+  }
+
+  seeBtn.addEventListener('click', function () {
+    if (!nameEl.value.trim()) {
+      nameEl.parentNode.classList.add('missing');
+      warnEl.textContent = 'Önce en üstte adını ve soyadını yaz.';
+      nameEl.focus();
+      nameEl.scrollIntoView({ block: 'center' });
+      return;
+    }
+    var missing = flat.filter(function (it) { return !isAnswered(it); }).map(function (it) { return it.n; });
+    if (missing.length && !warned) {
+      warned = true;
+      warnEl.textContent = 'Henüz cevaplamadığın sorular var: ' + missing.join(', ') + '. Cevapla ya da yine de gönder.';
+      seeBtn.textContent = 'Yine de gönder';
+      return;
+    }
+    showResults();
+  });
+  nameEl.addEventListener('input', function () {
+    if (nameEl.value.trim()) { nameEl.parentNode.classList.remove('missing'); if (warnEl.textContent.indexOf('adını') >= 0) { warnEl.textContent = ''; } }
+  });
+  resendBtn.addEventListener('click', send);
+  document.getElementById('restart').addEventListener('click', function () {
+    locked = false; warned = false;
+    warnEl.textContent = '';
+    seeBtn.textContent = SEE_LABEL;
+    seeBtn.hidden = false;
+    nameEl.disabled = false;
+    resultsEl.hidden = true;
+    sendMsg.textContent = '';
+    resendBtn.hidden = true;
+    build();
+    window.scrollTo(0, 0);
+  });
+
+  build();
+})();
+</script>
+</body>
+</html>
