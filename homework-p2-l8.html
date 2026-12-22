@@ -200,6 +200,10 @@ li .vis { font-size: 64px; letter-spacing: 4px; }
 .pcard .wk { grid-template-columns: repeat(7, 13px); gap: 2px; }
 .pcard .wk i { width: 13px; height: 13px; border-width: 1.5px; }
 .opts.pcards.habs { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.sortboxes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.sbox { border: 2px dashed var(--blue); border-radius: 12px; padding: 8px; min-height: 92px; background: var(--paper); text-align: center; }
+.sbh { margin: 0; font: 800 18px 'Nunito', system-ui, Arial, sans-serif; color: var(--blue); }
+.sbin { margin: 6px 0 0; font-size: 30px; line-height: 1.2; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
 </style>
 </head>
 <body>
@@ -503,6 +507,22 @@ li .vis { font-size: 64px; letter-spacing: 4px; }
     rows.forEach(function (r) { h += '<span class="wl">' + r[0] + ' ' + r[1] + '</span>' + wk(r[2]); });
     return h + '</div>' + LEGEND + '</div>';
   }
+  /* Part 3: seasons sorting (each activity → a season button; the picture moves into the chosen season box) */
+  var SEASONS = [['spring', '🌸'], ['summer', '☀️'], ['autumn', '🍂'], ['winter', '❄️']];
+  function sortItem(icon, prompt, right) {
+    return choice(prompt, SEASONS.map(function (se) { return T(se[1] + ' ' + se[0], se[0] === right); }), { vis: icon, sort: icon });
+  }
+  function sortBoxes() {
+    var box = document.getElementById('sortboxes');
+    if (!box) { return; }
+    var h = '';
+    SEASONS.forEach(function (se, k) {
+      h += '<div class="sbox"><p class="sbh">' + se[1] + ' ' + se[0] + '</p><p class="sbin">';
+      flat.forEach(function (it) { if (it.sort && it.sel === k) { h += '<span>' + it.sort + '</span>'; } });
+      h += '</p></div>';
+    });
+    box.innerHTML = h;
+  }
   var NORA = chart('📅 Nora’s week', [['🚲', 'ride her bike', 'always'], ['📺', 'watch TV', 'usually'], ['🧹', 'help at home', 'usually'], ['🎸', 'play the guitar', 'sometimes'], ['🍕', 'eat pizza', 'never']]);
 
   var READ8 = '<div class="readbox"><p class="bh">💻 <b>Zeynep’s blog</b></p>' +
@@ -534,7 +554,6 @@ li .vis { font-size: 64px; letter-spacing: 4px; }
         choice('How often does Nora ride her bike?', [T('She usually rides her bike.'), T('She always rides her bike.', true), T('She always ride her bike.')]),
         choice('How often does Nora play the guitar?', [T('She sometimes plays the guitar.', true), T('She never plays the guitar.'), T('She sometimes play the guitar.')]),
         choice('How often does Nora eat pizza?', [T('She sometimes eats pizza.'), T('She doesn’t never eat pizza.'), T('She never eats pizza.', true)]),
-        choice('Does Nora usually watch TV?', [T('Yes, she does.', true), T('No, she doesn’t.'), T('Yes, she is.')]),
         choice('Does Nora always help at home?', [T('Yes, she does.'), T('No, she doesn’t. She usually helps at home.', true), T('No, she isn’t.')])
       ]
     },
@@ -549,12 +568,16 @@ li .vis { font-size: 64px; letter-spacing: 4px; }
       ]
     },
     {
-      h: 'Part 3: Seasons', tr: 'Bölüm 3: Mevsimler. spring = ilkbahar · summer = yaz · autumn = sonbahar · winter = kış. He / She + fiil-s (He goes, He swims, He has)',
-      task: 'Look at the picture. What does Can do?',
+      h: 'Part 3: Sort Jim’s year', tr: 'Bölüm 3: Jim hangi mevsimde ne yapar? Her etkinlik için mevsimi seç. Seçtiğin resim yukarıdaki mevsim kutusuna gider. spring = ilkbahar · summer = yaz · autumn = sonbahar · winter = kış',
+      task: 'When does Jim do it? Choose the season. Your answer goes into the season box.',
+      intro: '<div class="sortboxes" id="sortboxes"></div>',
       items: [
-        choice('What does Can do in winter?', [T('He goes skiing.', true), T('He go skiing.'), T('He goes swimming.')], { vis: '❄️⛷️' }),
-        choice('What does Can do in summer?', [T('He swim in the sea.'), T('He swims in the sea.', true), T('He goes skiing.')], { vis: '☀️🏊' }),
-        choice('What does Can do in spring?', [T('He haves a picnic.'), T('He goes hiking.'), T('He has a picnic.', true)], { vis: '🌸🧺' })
+        sortItem('⛷️', 'Jim goes skiing in ___.', 'winter'),
+        sortItem('🏊', 'Jim swims in the sea in ___.', 'summer'),
+        sortItem('⛄', 'Jim makes a snowman in ___.', 'winter'),
+        sortItem('🌷', 'Jim plants flowers in ___.', 'spring'),
+        sortItem('🍦', 'Jim eats ice cream on hot days in ___.', 'summer'),
+        sortItem('🎒', 'Jim goes back to school in ___.', 'autumn')
       ]
     },
     {
@@ -574,7 +597,6 @@ li .vis { font-size: 64px; letter-spacing: 4px; }
       items: [
         choice('Nora rides her bike, ___', [T('doesn’t she?', true), T('does she?'), T('isn’t she?')], { vis: '🚲' }),
         choice('You don’t eat fish, ___', [T('don’t you?'), T('do you?', true), T('are you?')], { vis: '🐟' }),
-        choice('They play football, ___', [T('do they?'), T('doesn’t they?'), T('don’t they?', true)], { vis: '⚽' }),
         choice('Can doesn’t like milk, ___', [T('does he?', true), T('doesn’t he?'), T('is he?')], { vis: '🥛' }),
         choice('It’s hot today, ___', [T('is it?'), T('isn’t it?', true), T('doesn’t it?')], { vis: '☀️🥵' })
       ]
@@ -584,8 +606,7 @@ li .vis { font-size: 64px; letter-spacing: 4px; }
       items: [
         tiles(['How', 'often', 'do', 'you', 'read', 'books'], '?', 'Anlamı: “Ne sıklıkla kitap okursun?”'),
         tiles(['She', 'never', 'gets', 'up', 'late'], '.', 'Anlamı: “O asla geç kalkmaz.”'),
-        tiles(['He', 'is', 'always', 'happy'], '.', 'Anlamı: “O her zaman mutludur.”'),
-        choice('How often do you eat breakfast? (every day 🍳)', [T('I eat always breakfast.'), T('I always eats breakfast.'), T('I always eat breakfast.', true)])
+        tiles(['He', 'is', 'always', 'happy'], '.', 'Anlamı: “O her zaman mutludur.”')
       ]
     },
     {
@@ -827,6 +848,7 @@ li .vis { font-size: 64px; letter-spacing: 4px; }
   function updateProgress() {
     var done = flat.filter(isAnswered).length;
     progressEl.textContent = 'Answered ' + done + ' of ' + flat.length;
+    sortBoxes();
     if (done === flat.length && warned) { warned = false; warnEl.textContent = ''; seeBtn.textContent = SEE_LABEL; }
   }
   function row(label, text) {
@@ -988,10 +1010,12 @@ li .vis { font-size: 64px; letter-spacing: 4px; }
     sendMsg.textContent = '';
     resendBtn.hidden = true;
     build();
+    updateProgress();
     window.scrollTo(0, 0);
   });
 
   build();
+  sortBoxes();
 })();
 </script>
 </body>
