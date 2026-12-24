@@ -537,16 +537,26 @@ li .vis { flex-wrap: wrap; }
       '<button type="button" class="say" data-say="' + a + '"' + (girl ? ' data-girl="1"' : '') + ' data-slow="1">🐢 Slowly / Yavaş</button></span>' +
       '<details class="saytext"><summary>No sound? / Ses yok mu?</summary>' + text + '</details>';
   }
+  var MALEV = /\b(male|david|mark|george|ryan|guy|thomas|daniel|james|fred|alex|aaron|arthur|oliver|rishi|christopher|eric|roger|andrew|brian|liam|ethan|elliot|noah|alfie|oscar|steffan|connor|william|davis|tony|jason)\b/i,
+    FEMV = /\b(female|zira|hazel|susan|libby|sonia|maisie|jenny|aria|samantha|karen|moira|tessa|serena|kate|victoria|fiona|martha|catherine|emma|michelle|ava|ana|natasha|clara|mia|bella|hollie|abbi|olivia|amy|emily|nancy|sara|jane|heera|neerja)\b/i;
+  function pickVoice(v, girl) {
+    var en = v.filter(function (x) { return /^en/i.test(x.lang); }), want = girl ? FEMV : MALEV, avoid = girl ? MALEV : FEMV;
+    var fit = en.filter(function (x) { return want.test(x.name) && !(girl ? false : FEMV.test(x.name)); });
+    var gb = function (a) { return a.filter(function (x) { return /^en[-_]GB/i.test(x.lang); })[0] || a.filter(function (x) { return /^en[-_]US/i.test(x.lang); })[0] || a[0] || null; };
+    var best = gb(fit);
+    if (best) { return { v: best, fit: true }; }
+    return { v: gb(en.filter(function (x) { return !avoid.test(x.name); })) || gb(en), fit: false };
+  }
   document.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('[data-say]') : null;
     if (!b || !('speechSynthesis' in window)) { return; }
     var s = window.speechSynthesis, v = s.getVoices() || [];
     s.cancel();
     var u = new SpeechSynthesisUtterance(b.getAttribute('data-say'));
-    var voice = v.filter(function (x) { return /^en[-_]GB/i.test(x.lang); })[0] || v.filter(function (x) { return /^en/i.test(x.lang); })[0];
+    var girl = !!b.getAttribute('data-girl'), pv = pickVoice(v, girl), voice = pv.v;
     if (voice) { u.voice = voice; u.lang = voice.lang; } else { u.lang = 'en-GB'; }
     u.rate = b.getAttribute('data-slow') ? 0.68 : 0.88;
-    u.pitch = b.getAttribute('data-girl') ? 1.25 : 0.9;
+    u.pitch = girl ? (pv.fit ? 1.1 : 1.25) : (pv.fit ? 0.95 : 0.6);
     s.speak(u);
   });
   if ('speechSynthesis' in window) { try { window.speechSynthesis.getVoices(); } catch (e) { } }
